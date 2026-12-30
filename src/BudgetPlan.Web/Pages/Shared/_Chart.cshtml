@@ -1,0 +1,5 @@
+@model ChartData
+<div class="chart-box mb-3">
+    <canvas aria-label="@Model.Title" role="img"></canvas>
+    <script type="application/json">@Json.Serialize(Model)</script>
+</div>

@@ -1,0 +1,118 @@
+@using System.Globalization
+@{
+    var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var page = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    var setupActive = new[] { "/Banks/", "/Accounts/", "/Cards/", "/Categories/", "/Account/Settings" }
+        .Any(prefix => page.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+}
+<!DOCTYPE html>
+<html lang="@language">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BudgetPlan</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true">
+        <symbol id="icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+        <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+        <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m7-7-7 7-7-7"/></symbol>
+        <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></symbol>
+        <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M4 20h16M6 16v-4m6 4V5m6 11V9"/></symbol>
+        <symbol id="icon-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></symbol>
+        <symbol id="icon-invest" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></symbol>
+        <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06-1.42 2.45-.08-.02a1.7 1.7 0 0 0-1.8.65l-.04.06h-2.84l-.04-.06a1.7 1.7 0 0 0-1.58-.72 1.7 1.7 0 0 0-1.58.72l-.04.06H7.54l-.04-.06a1.7 1.7 0 0 0-1.8-.65l-.08.02L4.2 16.93l.06-.06A1.7 1.7 0 0 0 4.6 15l-.04-.07 1.42-2.46h.08a1.7 1.7 0 0 0 1.46-1.13l.03-.08h2.83l.04.08a1.7 1.7 0 0 0 3.16 0l.04-.08h2.83l.03.08a1.7 1.7 0 0 0 1.46 1.13h.08l1.42 2.46z" transform="translate(0 -3)"/></symbol>
+        <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    </svg>
+    <div class="app-shell @(signedIn ? "is-signed-in" : "is-guest")">
+        <header class="app-sidebar">
+            <nav class="navbar navbar-expand-lg">
+                <div class="sidebar-head">
+                    <a class="brand" asp-page="/Index">
+                        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                        <span>Budget<span class="brand-accent">Plan</span><small>@L["YOUR MONEY, IN FOCUS"]</small></span>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="@L["Menu"]">
+                        <span class="menu-lines" aria-hidden="true"></span>
+                    </button>
+                </div>
+                <div class="collapse navbar-collapse sidebar-content" id="menu">
+                    @if (signedIn)
+                    {
+                        <div class="sidebar-navigation">
+                            <p class="nav-caption">@L["WORKSPACE"]</p>
+                            <ul class="navbar-nav">
+                                <li><a class="nav-link @(page == "/Index" ? "active" : "")" asp-page="/Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid" /></svg>@L["Dashboard"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/Expenses/") ? "active" : "")" asp-page="/Expenses/Index"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up" /></svg>@L["Expenses"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/Incomes/") ? "active" : "")" asp-page="/Incomes/Index"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down" /></svg>@L["Incomes"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/Planned/") ? "active" : "")" asp-page="/Planned/Index"><svg class="icon" aria-hidden="true"><use href="#icon-calendar" /></svg>@L["Planned"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/Reports/") ? "active" : "")" asp-page="/Reports/Index"><svg class="icon" aria-hidden="true"><use href="#icon-chart" /></svg>@L["Reports"]</a></li>
+                            </ul>
+                            <p class="nav-caption nav-caption-spaced">@L["YOUR FINANCES"]</p>
+                            <ul class="navbar-nav">
+                                <li><a class="nav-link @(page.StartsWith("/Lending/") ? "active" : "")" asp-page="/Lending/Index"><svg class="icon" aria-hidden="true"><use href="#icon-people" /></svg>@L["Lending"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/Investments/") ? "active" : "")" asp-page="/Investments/Index"><svg class="icon" aria-hidden="true"><use href="#icon-invest" /></svg>@L["Investments"]</a></li>
+                                <li class="dropdown">
+                                    <a class="nav-link dropdown-toggle @(setupActive ? "active" : "")" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#icon-settings" /></svg>@L["Setup"]</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-page="/Banks/Index">@L["Banks"]</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Accounts/Index">@L["Bank accounts"]</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Cards/Index">@L["Credit cards"]</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Categories/Index">@L["Categories"]</a></li>
+                                        <li><a class="dropdown-item" asp-page="/Account/Settings">@L["Settings and currencies"]</a></li>
+                                    </ul>
+                                </li>
+                                @if (User.IsInRole(BudgetPlan.Web.Models.AppRoles.Administrator))
+                                {
+                                    <li><a class="nav-link @(page.StartsWith("/Admin/") ? "active" : "")" asp-page="/Admin/Users"><svg class="icon" aria-hidden="true"><use href="#icon-people" /></svg>@L["Manage users"]</a></li>
+                                }
+                            </ul>
+                        </div>
+                    }
+                    <div class="sidebar-footer">
+                        @if (signedIn)
+                        {
+                            <div class="account-block"><span class="account-avatar" aria-hidden="true">@(User.Identity!.Name?.FirstOrDefault().ToString().ToUpperInvariant())</span><span class="account-details"><small>@L["SIGNED IN AS"]</small><span>@User.Identity!.Name</span></span></div>
+                        }
+                        <div class="sidebar-actions">
+                            <form method="post" asp-page="/Language" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">
+                                <button name="culture" value="@(language == "es" ? "en" : "es")" class="sidebar-action">@(language == "es" ? "English" : "Español")</button>
+                            </form>
+                            @if (signedIn)
+                            {
+                                <form method="post" asp-page="/Account/Logout">
+                                    <button class="sidebar-action">@L["Log out"]</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+        <div class="app-workspace">
+            @if (signedIn)
+            {
+                <div class="workspace-bar"><span>BudgetPlan <span class="workspace-separator">/</span> <strong>@ViewData["Title"]</strong></span><span>@Fmt.Date(DateOnly.FromDateTime(DateTime.Today))</span></div>
+            }
+            <main role="main" class="app-main">
+                @if (TempData["Message"] is string message)
+                {
+                    <div class="alert alert-success">@message</div>
+                }
+                @if (TempData["ErrorMessage"] is string error)
+                {
+                    <div class="alert alert-danger">@error</div>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

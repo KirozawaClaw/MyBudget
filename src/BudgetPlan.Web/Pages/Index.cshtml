@@ -1,0 +1,127 @@
+@page
+@model BudgetPlan.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = L["Dashboard"];
+    var s = Model.Summary;
+    var available = new (string Title, string Formula, decimal Value)[]
+    {
+        ("After card payments", "Bank balances - card amounts due next", s.AvailableAfterCards),
+        ("After cards and planned expenses", "Bank balances - card amounts due next - unpaid planned expenses", s.AvailableAfterPlanned),
+        ("Including expected income", "Bank balances + expected income - card amounts due - unpaid planned", s.AvailableWithIncome)
+    };
+}
+
+<div class="dashboard-heading">
+    <div>
+        <p class="eyebrow">@L["YOUR FINANCIAL OVERVIEW"]</p>
+        <h1>@L["Dashboard"]</h1>
+        <p class="page-subtitle">@L["A clearer view of your money, all in one place."]</p>
+    </div>
+    <div class="dashboard-actions">
+        <a asp-page="/Incomes/Edit" class="btn btn-outline-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>@L["Add income"]</a>
+        <a asp-page="/Expenses/Edit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>@L["Add expense"]</a>
+    </div>
+</div>
+
+<div class="section-heading">
+    <div>
+        <p class="eyebrow">@L["YOUR SPENDING PICTURE"]</p>
+        <h2>@L["Money you can spend until your next card payment"]</h2>
+    </div>
+    <span class="date-pill"><svg class="icon" aria-hidden="true"><use href="#icon-calendar" /></svg>@L["Next payment"] · @Fmt.Date(s.NextPaymentDate)</span>
+</div>
+<div class="row g-3 dashboard-metrics">
+    @for (var index = 0; index < available.Length; index++)
+    {
+        var card = available[index];
+        <div class="col-md-4">
+            <div class="metric-card @(index == 0 ? "metric-card-featured" : "")">
+                <div class="metric-top">
+                    <h3>@L[card.Title]</h3>
+                    <span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="@(index == 0 ? "#icon-invest" : index == 1 ? "#icon-calendar" : "#icon-arrow-down")" /></svg></span>
+                </div>
+                <div class="metric-value @(card.Value < 0 ? "is-negative" : "")">@Fmt.Money(card.Value, s.Currency)</div>
+                <p>@L[card.Formula]</p>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="row g-3 dashboard-details">
+    <div class="col-lg-4">
+      <section class="dashboard-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-grid" /></svg></span><h2>@L["Breakdown"]</h2></div>
+        <table class="table table-sm">
+            <tbody>
+                <tr><td>@L["Bank balances"]</td><td class="amount">@Fmt.Money(s.Cash, s.Currency)</td></tr>
+                <tr><td>@L["Card amounts due next"]</td><td class="amount">@Fmt.Money(s.CardsDue, s.Currency)</td></tr>
+                <tr><td>@L["Unpaid planned expenses"]</td><td class="amount">@Fmt.Money(s.UnpaidPlanned, s.Currency)</td></tr>
+                <tr><td>@L["Expected income until then"]</td><td class="amount">@Fmt.Money(s.ExpectedBeforePayment, s.Currency)</td></tr>
+                <tr><td><a asp-page="/Lending/Index">@L["Others owe you"]</a></td><td class="amount">@Fmt.Money(s.LentOutstanding, s.Currency)</td></tr>
+            </tbody>
+        </table>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <section class="dashboard-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar" /></svg></span><h2>@L["This month"]</h2></div>
+        <table class="table table-sm">
+            <tbody>
+                <tr><td>@L["Current expenses"]</td><td class="amount">@Fmt.Money(s.SpentThisMonth, s.Currency)</td></tr>
+                <tr><td>@L["Spent + unpaid planned"]</td><td class="amount">@Fmt.Money(s.SpentPlusUnpaid, s.Currency)</td></tr>
+                <tr><td>@L["Expected income"]</td><td class="amount">@Fmt.Money(s.IncomeThisMonth, s.Currency)</td></tr>
+                <tr><td>@L["Of which received"]</td><td class="amount">@Fmt.Money(s.ReceivedThisMonth, s.Currency)</td></tr>
+                <tr><td>@L["Expected income - current expenses"]</td><td class="amount @(s.IncomeMinusSpent < 0 ? "text-danger" : "")">@Fmt.Money(s.IncomeMinusSpent, s.Currency)</td></tr>
+                <tr><td>@L["Expected income - spent and planned"]</td><td class="amount @(s.IncomeMinusProjected < 0 ? "text-danger" : "")">@Fmt.Money(s.IncomeMinusProjected, s.Currency)</td></tr>
+            </tbody>
+        </table>
+      </section>
+    </div>
+    <div class="col-lg-4">
+      <section class="dashboard-panel">
+        <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-arrow-up" /></svg></span><h2>@L["Credit cards"]</h2></div>
+        <table class="table table-sm">
+            <tbody>
+                @foreach (var c in s.Cards)
+                {
+                    <tr>
+                        <td><a asp-page="/Cards/Details" asp-route-id="@c.Card.Id">@c.Card.Name</a></td>
+                        <td>@Fmt.Date(c.PaymentDate)</td>
+                        <td class="amount">@Fmt.Money(c.Amount, c.Card.Currency)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        @if (s.Cards.Count == 0)
+        {
+            <p class="empty-note">@L["No credit cards yet."] <a asp-page="/Cards/Edit">@L["Add card"]</a></p>
+        }
+      </section>
+    </div>
+</div>
+
+<div class="row g-3 dashboard-charts">
+    <div class="col-lg-6">
+      <section class="dashboard-panel chart-panel">
+        <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Expenses by month"]} ({s.Currency})", "bar",
+            Model.Months.Select(Fmt.Month).ToArray(),
+            Model.Monthly.Select(m => new BudgetPlan.Web.Pages.ChartSeries(CategoryNames.Display(m.Category, L), m.Amounts)).ToArray(), true)' />
+        <a class="detail-link" asp-page="/Reports/Index">@L["See details"] <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+    <div class="col-lg-6">
+      <section class="dashboard-panel chart-panel">
+        <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Planned vs. actual"]} ({s.Currency})", "bar",
+            Model.Comparison.Select(c => CategoryNames.Display(c.Category, L)).ToArray(),
+            [
+                new(L["Planned"], Model.Comparison.Select(c => c.Planned).ToArray()),
+                new(L["Actual"], Model.Comparison.Select(c => c.Actual).ToArray())
+            ])' />
+        <a class="detail-link" asp-page="/Planned/Index">@L["See details"] <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

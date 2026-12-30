@@ -1,0 +1,21 @@
+@page
+@model BudgetPlan.Web.Pages.Banks.IndexModel
+@{ ViewData["Title"] = L["Banks"]; }
+
+<h1>@L["Banks"]</h1>
+<a asp-page="Edit" class="btn btn-primary mb-3">@L["Add bank"]</a>
+<table class="table">
+    <thead><tr><th>@L["Name"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td class="text-end">
+                    <a asp-page="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                    <partial name="_Delete" model="item.Id" />
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,26 @@
+@page
+@model BudgetPlan.Web.Pages.Account.LoginModel
+@{ ViewData["Title"] = L["Log in"]; }
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h1>@L["Log in"]</h1>
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+            </div>
+            <div class="form-check mb-3">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label"></label>
+            </div>
+            <button class="btn btn-primary">@L["Log in"]</button>
+            <a asp-page="Register" class="ms-3">@L["Sign up"]</a>
+        </form>
+    </div>
+</div>

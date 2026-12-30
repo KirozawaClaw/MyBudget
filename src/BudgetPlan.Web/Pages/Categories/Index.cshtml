@@ -1,0 +1,27 @@
+@page
+@model BudgetPlan.Web.Pages.Categories.IndexModel
+@{ ViewData["Title"] = L["Categories"]; }
+
+<h1>@L["Categories"]</h1>
+<div class="col-md-8">
+    <form method="post" asp-page-handler="Save" class="input-group mb-3">
+        <input class="form-control" name="name" maxlength="100" required placeholder="@L["New category"]" aria-label="@L["New category"]" />
+        <button class="btn btn-primary">@L["Add"]</button>
+    </form>
+    <table class="table">
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>
+                        <form method="post" asp-page-handler="Save" asp-route-id="@item.Id" class="input-group input-group-sm">
+                            <input class="form-control" name="name" value="@CategoryNames.Display(item.Name, L)" maxlength="100" required aria-label="@L["Name"]" />
+                            <button class="btn btn-outline-primary">@L["Rename"]</button>
+                        </form>
+                    </td>
+                    <td class="text-end"><partial name="_Delete" model="item.Id" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,82 @@
+@page "{id:int}"
+@model BudgetPlan.Web.Pages.Cards.DetailsModel
+@{
+    ViewData["Title"] = Model.Card.Name;
+    var currency = Model.Card.Currency;
+}
+
+<h1>@Model.Card.Name <small class="text-muted h5">@Model.Card.Bank!.Name</small></h1>
+@if (Model.Card.CreditLimit is decimal limit)
+{
+    <p>@L["Credit limit"]: @Fmt.Money(limit, currency) · @L["Remaining credit"]: @Fmt.Money(limit - Model.Statements.Sum(s => s.Outstanding), currency)</p>
+}
+
+<h2 class="h4">@L["Statements"]</h2>
+<table class="table">
+    <thead><tr><th>@L["Payment date"]</th><th class="amount">@L["Charged"]</th><th class="amount">@L["Paid"]</th><th class="amount">@L["Outstanding"]</th></tr></thead>
+    <tbody>
+        @foreach (var s in Model.Statements.OrderByDescending(s => s.DueDate))
+        {
+            <tr>
+                <td>@Fmt.Date(s.DueDate)</td>
+                <td class="amount">@Fmt.Money(s.Charged, currency)</td>
+                <td class="amount">@Fmt.Money(s.Paid, currency)</td>
+                <td class="amount">@Fmt.Money(s.Outstanding, currency)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h4">@L["Record a card payment"]</h2>
+<form method="post" asp-page-handler="Pay" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+        <label class="form-label" for="date">@L["Date"]</label>
+        <input class="form-control" id="date" name="date" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+    </div>
+    <div class="col-sm-3">
+        <label class="form-label" for="amount">@L["Amount"] (@currency)</label>
+        <input class="form-control" id="amount" name="amount" type="number" step="0.01" min="0.01" required value="@(Model.DueNext > 0 ? Model.DueNext.ToString("0.00") : "")" data-money data-money-currency="@currency" />
+    </div>
+    <div class="col-sm-4">
+        <label class="form-label" for="bankAccountId">@L["Paid from account"]</label>
+        <select class="form-select" id="bankAccountId" name="bankAccountId">
+            <option value="">@L["None"]</option>
+            @foreach (var a in (await Model.AccountOptions()).Where(a => a.Currency == currency))
+            {
+                <option value="@a.Id">@a.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-2"><button class="btn btn-primary">@L["Record"]</button></div>
+</form>
+
+<table class="table">
+    <thead><tr><th>@L["Date"]</th><th>@L["Paid from account"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.Payments)
+        {
+            <tr>
+                <td>@Fmt.Date(p.Date)</td>
+                <td>@p.BankAccount?.Name</td>
+                <td class="amount">@Fmt.Money(p.Amount, currency)</td>
+                <td class="text-end"><partial name="_Delete" model="p.Id" /></td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h4">@L["Latest charges"]</h2>
+<table class="table">
+    <thead><tr><th>@L["Date"]</th><th>@L["Description"]</th><th>@L["Payment date"]</th><th class="amount">@L["Amount"]</th></tr></thead>
+    <tbody>
+        @foreach (var e in Model.Charges)
+        {
+            <tr>
+                <td>@Fmt.Date(e.Date)</td>
+                <td><a asp-page="/Expenses/Edit" asp-route-id="@e.Id">@e.Description</a></td>
+                <td>@(e.DueDate is DateOnly due ? Fmt.Date(due) : "")</td>
+                <td class="amount">@Fmt.Money(e.Amount, currency)</td>
+            </tr>
+        }
+    </tbody>
+</table>

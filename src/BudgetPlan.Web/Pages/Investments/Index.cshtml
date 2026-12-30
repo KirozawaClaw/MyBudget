@@ -1,0 +1,141 @@
+@page
+@model BudgetPlan.Web.Pages.Investments.IndexModel
+@{
+    ViewData["Title"] = L["Investments"];
+    var rates = Model.Rates;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+    var plans = Model.Institutions.SelectMany(i => i.Plans.Select(p => (Institution: i, Plan: p))).OrderBy(x => Investments.Maturity(x.Plan)).ToList();
+    var stocks = Model.Institutions.SelectMany(i => i.Stocks.Select(s => (Institution: i, Stock: s))).OrderBy(x => x.Stock.Symbol).ToList();
+    var earnings = plans.Where(x => x.Plan.StartDate <= today).Sum(x => rates.ToBase(Investments.ValueAt(x.Plan, today) - x.Plan.Principal, x.Institution.Currency))
+        + stocks.Sum(x => rates.ToBase(x.Stock.Quantity * (x.Stock.CurrentPrice - x.Stock.AverageCost), x.Stock.Currency));
+}
+
+<h1>@L["Investments"]</h1>
+<p class="fs-5">
+    @L["Total value"]: <strong>@Fmt.Money(Model.Total, rates.Base)</strong> ·
+    @L["Gain or loss"]: <strong class="@(earnings < 0 ? "text-danger" : "text-success")">@Fmt.Money(earnings, rates.Base)</strong>
+</p>
+
+<div class="row">
+    <div class="col-lg-8">
+        <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Portfolio value"]} ({rates.Base})", "line",
+            Model.History.Select(h => Fmt.Date(h.Date)).ToArray(),
+            [new(L["Value"], Model.History.Select(h => rates.ToBase(h.Value, h.Currency)).ToArray())])' />
+    </div>
+    <div class="col-lg-4">
+        <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData(L["By institution"], "doughnut",
+            Model.Institutions.Select(i => i.Name).ToArray(),
+            [new(L["Value"], Model.Institutions.Select(i => BudgetQueries.Value(i, today, rates)).ToArray())])' />
+    </div>
+</div>
+
+<h2 class="h4">@L["Institutions"]</h2>
+<a asp-page="Institution" class="btn btn-primary mb-2">@L["Add institution"]</a>
+<table class="table">
+    <thead><tr><th>@L["Name"]</th><th class="amount">@L["Available balance"]</th><th class="amount">@L["Total value"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var i in Model.Institutions)
+        {
+            <tr>
+                <td>@i.Name</td>
+                <td class="amount">@Fmt.Money(i.Balance, i.Currency)</td>
+                <td class="amount">@Fmt.Money(BudgetQueries.Value(i, today, rates), rates.Base)</td>
+                <td class="text-end">
+                    <a asp-page="Institution" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                    <form method="post" asp-page-handler="DeleteInstitution" asp-route-id="@i.Id" class="d-inline" data-confirm="@L["Delete this record?"]">
+                        <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h4">@L["Investment plans"]</h2>
+<a asp-page="Plan" class="btn btn-primary mb-2">@L["Add plan"]</a>
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@L["Name"]</th><th>@L["Institution"]</th><th>@L["Period"]</th><th class="amount">@L["Annual rate"]</th>
+                <th class="amount">@L["Invested"]</th><th class="amount">@L["Current value"]</th><th class="amount">@L["At maturity"]</th><th>@L["Status"]</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (institution, p) in plans)
+            {
+                var maturity = Investments.Maturity(p);
+                <tr>
+                    <td>@p.Name</td>
+                    <td>@institution.Name</td>
+                    <td>@Fmt.Date(p.StartDate) &rarr; @Fmt.Date(maturity) <small class="text-muted">(@L["Months"]: @p.TermMonths)</small></td>
+                    <td class="amount">@p.AnnualRate.ToString("0.####")% <small class="text-muted">@L[p.Compounding.ToString()]</small></td>
+                    <td class="amount">@Fmt.Money(p.Principal, institution.Currency)</td>
+                    <td class="amount">@Fmt.Money(Investments.ValueAt(p, today), institution.Currency)</td>
+                    <td class="amount">@Fmt.Money(Investments.ValueAt(p, maturity), institution.Currency)</td>
+                    <td>@L[today < p.StartDate ? "Not started" : today >= maturity ? "Matured" : "Active"]</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="Plan" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                        <form method="post" asp-page-handler="DeletePlan" asp-route-id="@p.Id" class="d-inline" data-confirm="@L["Delete this record?"]">
+                            <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h4">@L["Stocks"]</h2>
+<a asp-page="Stock" class="btn btn-primary mb-2">@L["Add stock"]</a>
+@if (Model.OnlinePricesAvailable && stocks.Any(x => x.Stock.PriceSource == PriceSource.Online))
+{
+    <form method="post" asp-page-handler="Refresh" class="d-inline">
+        <button class="btn btn-outline-primary mb-2">@L["Update online prices"]</button>
+    </form>
+}
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@L["Symbol"]</th><th>@L["Institution"]</th><th class="amount">@L["Quantity"]</th><th class="amount">@L["Average cost"]</th>
+                <th class="amount">@L["Price"]</th><th class="amount">@L["Value"]</th><th class="amount">@L["Gain or loss"]</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var (institution, h) in stocks)
+            {
+                var gain = h.Quantity * (h.CurrentPrice - h.AverageCost);
+                var cost = h.Quantity * h.AverageCost;
+                <tr>
+                    <td><strong>@h.Symbol</strong> <small class="text-muted">@h.Name</small></td>
+                    <td>@institution.Name</td>
+                    <td class="amount">@h.Quantity.ToString("0.########")</td>
+                    <td class="amount">@Fmt.Money(h.AverageCost, h.Currency)</td>
+                    <td class="amount">
+                        @Fmt.Money(h.CurrentPrice, h.Currency)
+                        <div class="small text-muted">@L[h.PriceSource.ToString()] @(h.PriceUpdatedAt is DateTime at ? Fmt.Date(DateOnly.FromDateTime(at.ToLocalTime())) : "")</div>
+                    </td>
+                    <td class="amount">@Fmt.Money(h.Quantity * h.CurrentPrice, h.Currency)</td>
+                    <td class="amount @(gain < 0 ? "text-danger" : "text-success")">
+                        @Fmt.Money(gain, h.Currency)
+                        @if (cost > 0)
+                        {
+                            <div class="small">@((gain / cost).ToString("P2"))</div>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="Stock" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                        <form method="post" asp-page-handler="DeleteStock" asp-route-id="@h.Id" class="d-inline" data-confirm="@L["Delete this record?"]">
+                            <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

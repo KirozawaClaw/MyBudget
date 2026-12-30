@@ -1,0 +1,35 @@
+@page
+@model BudgetPlan.Web.Pages.Cards.IndexModel
+@{ ViewData["Title"] = L["Credit cards"]; }
+
+<h1>@L["Credit cards"]</h1>
+<a asp-page="Edit" class="btn btn-primary mb-3">@L["Add card"]</a>
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@L["Name"]</th><th>@L["Bank"]</th><th>@L["Billing period"]</th><th>@L["Next payment"]</th>
+                <th class="amount">@L["Due next"]</th><th class="amount">@L["Total owed"]</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var row in Model.Items)
+            {
+                var closing = row.Card.PeriodStartDay == 1 ? L["last day"].Value : (row.Card.PeriodStartDay - 1).ToString();
+                <tr>
+                    <td><a asp-page="Details" asp-route-id="@row.Card.Id">@row.Card.Name</a></td>
+                    <td>@row.Card.Bank!.Name</td>
+                    <td>@row.Card.PeriodStartDay &rarr; @closing</td>
+                    <td>@Fmt.Date(row.NextPayment)</td>
+                    <td class="amount">@Fmt.Money(row.Due, row.Card.Currency)</td>
+                    <td class="amount">@Fmt.Money(row.Outstanding, row.Card.Currency)</td>
+                    <td class="text-end">
+                        <a asp-page="Details" asp-route-id="@row.Card.Id" class="btn btn-sm btn-outline-secondary">@L["Statements"]</a>
+                        <a asp-page="Edit" asp-route-id="@row.Card.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                        <partial name="_Delete" model="row.Card.Id" />
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,54 @@
+@page
+@model BudgetPlan.Web.Pages.Account.SettingsModel
+@{ ViewData["Title"] = L["Settings and currencies"]; }
+
+<h1>@L["Settings and currencies"]</h1>
+<div class="row">
+    <div class="col-lg-8">
+        <h2 class="h4">@L["Exchange rates"]</h2>
+        <p>@L["Main currency"]: <strong>@Model.BaseCurrency</strong>. @L["Totals are converted with the current rates."]</p>
+        <table class="table">
+            <thead><tr><th>@L["Currency"]</th><th class="amount">@L["Value of 1 unit"]</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var rate in Model.Rates)
+                {
+                    <tr>
+                        <td>@rate.Code</td>
+                        <td class="amount">@rate.Rate.ToString("0.##########") @Model.BaseCurrency</td>
+                        <td class="text-end">
+                            <form method="post" asp-page-handler="Base" class="d-inline" data-confirm="@L["Change your main currency?"]">
+                                <button name="code" value="@rate.Code" class="btn btn-sm btn-outline-secondary">@L["Make main"]</button>
+                            </form>
+                            <partial name="_Delete" model="rate.Id" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <form method="post" asp-page-handler="Rate" class="row g-2 align-items-end">
+            <div class="col-sm-4">
+                <label class="form-label" for="code">@L["Currency code"]</label>
+                <input class="form-control" id="code" name="code" maxlength="3" required placeholder="EUR" />
+            </div>
+            <div class="col-sm-5">
+                <label class="form-label" for="rate">@L["Value of 1 unit"] (@Model.BaseCurrency)</label>
+                <input class="form-control" id="rate" name="rate" type="number" step="any" min="0" required />
+            </div>
+            <div class="col-sm-3"><button class="btn btn-primary">@L["Add or update"]</button></div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <h2 class="h4">@L["Change password"]</h2>
+        <form method="post" asp-page-handler="Password">
+            <div class="mb-2">
+                <label class="form-label" for="currentPassword">@L["Current password"]</label>
+                <input class="form-control" id="currentPassword" name="currentPassword" type="password" required autocomplete="current-password" />
+            </div>
+            <div class="mb-2">
+                <label class="form-label" for="newPassword">@L["New password"]</label>
+                <input class="form-control" id="newPassword" name="newPassword" type="password" required autocomplete="new-password" />
+            </div>
+            <button class="btn btn-primary">@L["Change password"]</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+@page "{id:int?}"
+@model BudgetPlan.Web.Pages.Banks.EditModel
+@{ ViewData["Title"] = L["Bank"]; }
+
+<h1>@L["Bank"]</h1>
+<form method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button>
+    <a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

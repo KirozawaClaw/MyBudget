@@ -1,0 +1,77 @@
+@page
+@model BudgetPlan.Web.Pages.Planned.IndexModel
+@{
+    ViewData["Title"] = L["Planned expenses"];
+    var month = Model.SelectedMonth.ToString("yyyy-MM");
+}
+
+<h1>@L["Planned expenses"] <small class="text-muted h4">@Fmt.Month(Model.SelectedMonth)</small></h1>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+        <label class="form-label" for="month">@L["Month"]</label>
+        <input class="form-control" type="month" id="month" name="Month" value="@month" />
+    </div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Show"]</button></div>
+</form>
+
+<a asp-page="Edit" asp-route-month="@month" class="btn btn-primary mb-3">@L["Add planned expense"]</a>
+@if (Model.Items.Count == 0)
+{
+    <form method="post" asp-page-handler="Copy" asp-route-Month="@month" class="d-inline">
+        <button class="btn btn-outline-primary mb-3">@L["Copy from previous month"]</button>
+    </form>
+}
+
+<table class="table">
+    <thead><tr><th>@L["Name"]</th><th>@L["Category"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.Items)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@CategoryNames.Display(p.Category!.Name, L)</td>
+                <td class="amount">@Fmt.Money(p.Amount, p.Currency)</td>
+                <td class="text-end">
+                    <a asp-page="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" asp-route-Month="@month" class="d-inline" data-confirm="@L["Delete this record?"]">
+                        <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h4">@L["Planned vs. actual"]</h2>
+<partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Planned vs. actual"]} ({Model.Currency})", "bar",
+    Model.Comparison.Select(c => CategoryNames.Display(c.Category, L)).ToArray(),
+    [
+        new(L["Planned"], Model.Comparison.Select(c => c.Planned).ToArray()),
+        new(L["Actual"], Model.Comparison.Select(c => c.Actual).ToArray())
+    ])' />
+<table class="table">
+    <thead><tr><th>@L["Category"]</th><th class="amount">@L["Planned"]</th><th class="amount">@L["Actual"]</th><th class="amount">@L["Difference"]</th></tr></thead>
+    <tbody>
+        @foreach (var c in Model.Comparison)
+        {
+            <tr class="@(c.Difference < 0 ? "table-danger" : "")">
+                <td>@CategoryNames.Display(c.Category, L)</td>
+                <td class="amount">@Fmt.Money(c.Planned, Model.Currency)</td>
+                <td class="amount">@Fmt.Money(c.Actual, Model.Currency)</td>
+                <td class="amount">@Fmt.Money(c.Difference, Model.Currency)</td>
+            </tr>
+        }
+    </tbody>
+    <tfoot>
+        <tr>
+            <th>@L["Total"]</th>
+            <th class="amount">@Fmt.Money(Model.Comparison.Sum(c => c.Planned), Model.Currency)</th>
+            <th class="amount">@Fmt.Money(Model.Comparison.Sum(c => c.Actual), Model.Currency)</th>
+            <th class="amount">@Fmt.Money(Model.Comparison.Sum(c => c.Difference), Model.Currency)</th>
+        </tr>
+    </tfoot>
+</table>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

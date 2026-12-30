@@ -1,0 +1,45 @@
+@page "{id:int?}"
+@model BudgetPlan.Web.Pages.Incomes.EditModel
+@{ ViewData["Title"] = L["Income"]; }
+
+<h1>@L["Income"]</h1>
+<form method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Date" class="form-label"></label>
+        <input asp-for="Input.Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Amount" class="form-label"></label>
+        <input asp-for="Input.Amount" type="number" step="0.01" min="0.01" class="form-control" data-money />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Currency" class="form-label"></label>
+        <select asp-for="Input.Currency" asp-items="await Model.CurrencyOptions()" class="form-select" data-currency-field></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Description" class="form-label"></label>
+        <input asp-for="Input.Description" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Type" class="form-label"></label>
+        <select asp-for="Input.Type" asp-items="Model.EnumOptions<IncomeType>()" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.BankAccountId" class="form-label"></label>
+        <select asp-for="Input.BankAccountId" class="form-select" data-sets-currency>
+            <option value="">@L["None"]</option>
+            @foreach (var a in await Model.AccountOptions())
+            {
+                <option value="@a.Id" data-currency="@a.Currency" selected="@(Model.Input.BankAccountId == a.Id)">@a.Text</option>
+            }
+        </select>
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.Received" class="form-check-input" />
+        <label asp-for="Input.Received" class="form-check-label"></label>
+        <div class="form-text">@L["Leave unchecked for income you expect but have not received yet."]</div>
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button>
+    <a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

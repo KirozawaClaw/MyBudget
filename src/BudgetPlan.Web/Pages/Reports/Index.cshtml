@@ -1,0 +1,71 @@
+@page
+@model BudgetPlan.Web.Pages.Reports.IndexModel
+@{ ViewData["Title"] = L["Expenses by month"]; }
+
+<h1>@L["Expenses by month"]</h1>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+        <label class="form-label" for="month">@L["Ending month"]</label>
+        <input class="form-control" type="month" id="month" name="Month" value="@Model.LastMonth.ToString("yyyy-MM")" />
+    </div>
+    <div class="col-sm-2">
+        <label class="form-label" for="months">@L["Months"]</label>
+        <select class="form-select" id="months" name="Months">
+            @foreach (var n in new[] { 3, 6, 12, 24 })
+            {
+                <option value="@n" selected="@(Model.Months == n)">@n</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-3">
+        <label class="form-label" for="category">@L["Category"]</label>
+        <select class="form-select" id="category" name="CategoryId" asp-for="CategoryId" asp-items="await Model.CategoryOptions()">
+            <option value="">@L["All categories"]</option>
+        </select>
+    </div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+
+<partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Expenses by month"]} ({Model.Currency})", "bar",
+    Model.Columns.Select(Fmt.Month).ToArray(),
+    Model.Series.Select(s => new BudgetPlan.Web.Pages.ChartSeries(CategoryNames.Display(s.Category, L), s.Amounts)).ToArray(), true)' />
+
+<div class="table-responsive">
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>@L["Category"]</th>
+                @foreach (var m in Model.Columns)
+                {
+                    <th class="amount">@Fmt.Month(m)</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var s in Model.Series)
+            {
+                <tr>
+                    <td>@CategoryNames.Display(s.Category, L)</td>
+                    @foreach (var amount in s.Amounts)
+                    {
+                        <td class="amount">@amount.ToString("N2")</td>
+                    }
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>@L["Total"]</th>
+                @for (var i = 0; i < Model.Columns.Length; i++)
+                {
+                    var column = i;
+                    <th class="amount">@Model.Series.Sum(s => s.Amounts[column]).ToString("N2")</th>
+                }
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

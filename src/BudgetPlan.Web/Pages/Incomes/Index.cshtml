@@ -1,0 +1,52 @@
+@page
+@model BudgetPlan.Web.Pages.Incomes.IndexModel
+@{ ViewData["Title"] = L["Incomes"]; }
+
+<h1>@L["Incomes"]</h1>
+<a asp-page="Edit" class="btn btn-primary mb-3">@L["Add income"]</a>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+        <label class="form-label" for="month">@L["Month"]</label>
+        <input class="form-control" type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" />
+    </div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>@L["Date"]</th><th>@L["Description"]</th><th>@L["Type"]</th><th>@L["Status"]</th><th>@L["Bank account"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td>@Fmt.Date(i.Date)</td>
+                    <td>@i.Description</td>
+                    <td>@L[i.Type.ToString()]</td>
+                    <td><span class="badge @(i.Received ? "text-bg-success" : "text-bg-warning")">@L[i.Received ? "Received" : "Expected"]</span></td>
+                    <td>@i.BankAccount?.Name</td>
+                    <td class="amount">@Fmt.Money(i.Amount, i.Currency)</td>
+                    <td class="text-end text-nowrap">
+                        @if (!i.Received)
+                        {
+                            <form method="post" asp-page-handler="Received" asp-route-id="@i.Id" asp-route-Month="@Model.Month" class="d-inline">
+                                <button class="btn btn-sm btn-outline-success">@L["Mark received"]</button>
+                            </form>
+                        }
+                        <a asp-page="Edit" asp-route-id="@i.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@i.Id" asp-route-Month="@Model.Month" class="d-inline" data-confirm="@L["Delete this record?"]">
+                            <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="5">@L["Total"]</th>
+                <th class="amount">@Fmt.Money(Model.Items.Sum(i => Model.Rates.ToBase(i.Amount, i.Currency)), Model.Rates.Base)</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>

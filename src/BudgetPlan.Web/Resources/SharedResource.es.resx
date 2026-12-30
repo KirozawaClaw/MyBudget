@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="{0} has already paid {1}; delete those payments before removing or reducing the share." xml:space="preserve"><value>{0} ya pagó {1}; elimine esos pagos antes de quitar o reducir su parte.</value></data>
+  <data name="Actual" xml:space="preserve"><value>Real</value></data>
+  <data name="Add" xml:space="preserve"><value>Agregar</value></data>
+  <data name="Add account" xml:space="preserve"><value>Agregar cuenta</value></data>
+  <data name="Add bank" xml:space="preserve"><value>Agregar banco</value></data>
+  <data name="Add card" xml:space="preserve"><value>Agregar tarjeta</value></data>
+  <data name="Add expense" xml:space="preserve"><value>Agregar gasto</value></data>
+  <data name="Add income" xml:space="preserve"><value>Agregar ingreso</value></data>
+  <data name="Add institution" xml:space="preserve"><value>Agregar institución</value></data>
+  <data name="Add or update" xml:space="preserve"><value>Agregar o actualizar</value></data>
+  <data name="Add payment" xml:space="preserve"><value>Agregar pago</value></data>
+  <data name="Add person" xml:space="preserve"><value>Agregar persona</value></data>
+  <data name="Add plan" xml:space="preserve"><value>Agregar plan</value></data>
+  <data name="Add planned expense" xml:space="preserve"><value>Agregar gasto planificado</value></data>
+  <data name="Add stock" xml:space="preserve"><value>Agregar acción</value></data>
+  <data name="All categories" xml:space="preserve"><value>Todas las categorías</value></data>
+  <data name="Already received" xml:space="preserve"><value>Ya recibido</value></data>
+  <data name="Amount" xml:space="preserve"><value>Monto</value></data>
+  <data name="Annual rate" xml:space="preserve"><value>Tasa anual</value></data>
+  <data name="Annual rate (%)" xml:space="preserve"><value>Tasa anual (%)</value></data>
+  <data name="At least 8 characters, with upper case, lower case and a number." xml:space="preserve"><value>Al menos 8 caracteres, con mayúscula, minúscula y un número.</value></data>
+  <data name="At maturity" xml:space="preserve"><value>Al vencimiento</value></data>
+  <data name="Available balance" xml:space="preserve"><value>Saldo disponible</value></data>
+  <data name="Average cost" xml:space="preserve"><value>Costo promedio</value></data>
+  <data name="Balance" xml:space="preserve"><value>Saldo</value></data>
+  <data name="Balance by person" xml:space="preserve"><value>Saldo por persona</value></data>
+  <data name="Bank" xml:space="preserve"><value>Banco</value></data>
+  <data name="Bank account" xml:space="preserve"><value>Cuenta bancaria</value></data>
+  <data name="Bank accounts" xml:space="preserve"><value>Cuentas bancarias</value></data>
+  <data name="Bank balances" xml:space="preserve"><value>Saldos bancarios</value></data>
+  <data name="Banks" xml:space="preserve"><value>Bancos</value></data>
+  <data name="Billing period" xml:space="preserve"><value>Periodo de facturación</value></data>
+  <data name="Billing period starts on day" xml:space="preserve"><value>El periodo de facturación inicia el día</value></data>
+  <data name="Breakdown" xml:space="preserve"><value>Desglose</value></data>
+  <data name="By institution" xml:space="preserve"><value>Por institución</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Card amounts due next" xml:space="preserve"><value>Próximos pagos de tarjeta</value></data>
+  <data name="Card payment date" xml:space="preserve"><value>Fecha de pago de la tarjeta</value></data>
+  <data name="Categories" xml:space="preserve"><value>Categorías</value></data>
+  <data name="Category" xml:space="preserve"><value>Categoría</value></data>
+  <data name="Change password" xml:space="preserve"><value>Cambiar contraseña</value></data>
+  <data name="Change your main currency?" xml:space="preserve"><value>¿Cambiar su moneda principal?</value></data>
+  <data name="Charged" xml:space="preserve"><value>Cargado</value></data>
+  <data name="Charges are paid on the first due day after their period closes." xml:space="preserve"><value>Los cargos se pagan en el primer día de pago posterior al cierre de su periodo.</value></data>
+  <data name="Confirm password" xml:space="preserve"><value>Confirmar contraseña</value></data>
+  <data name="Copy from previous month" xml:space="preserve"><value>Copiar del mes anterior</value></data>
+  <data name="Count towards available money" xml:space="preserve"><value>Contar como dinero disponible</value></data>
+  <data name="Create account" xml:space="preserve"><value>Crear cuenta</value></data>
+  <data name="Credit card" xml:space="preserve"><value>Tarjeta de crédito</value></data>
+  <data name="Credit cards" xml:space="preserve"><value>Tarjetas de crédito</value></data>
+  <data name="Credit limit" xml:space="preserve"><value>Límite de crédito</value></data>
+  <data name="Currency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="Currency code" xml:space="preserve"><value>Código de moneda</value></data>
+  <data name="Current balance" xml:space="preserve"><value>Saldo actual</value></data>
+  <data name="Current expenses" xml:space="preserve"><value>Gastos actuales</value></data>
+  <data name="Current password" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="Current price" xml:space="preserve"><value>Precio actual</value></data>
+  <data name="Current value" xml:space="preserve"><value>Valor actual</value></data>
+  <data name="Dashboard" xml:space="preserve"><value>Resumen</value></data>
+  <data name="Date" xml:space="preserve"><value>Fecha</value></data>
+  <data name="Delete" xml:space="preserve"><value>Eliminar</value></data>
+  <data name="Delete this record?" xml:space="preserve"><value>¿Eliminar este registro?</value></data>
+  <data name="Deposit into account" xml:space="preserve"><value>Depositar en la cuenta</value></data>
+  <data name="Description" xml:space="preserve"><value>Descripción</value></data>
+  <data name="Difference" xml:space="preserve"><value>Diferencia</value></data>
+  <data name="Due next" xml:space="preserve"><value>Próximo pago</value></data>
+  <data name="Edit" xml:space="preserve"><value>Editar</value></data>
+  <data name="Edit split" xml:space="preserve"><value>Editar división</value></data>
+  <data name="E-mail" xml:space="preserve"><value>Correo electrónico</value></data>
+  <data name="Ending month" xml:space="preserve"><value>Mes final</value></data>
+  <data name="Enter a date and an amount no larger than what is owed." xml:space="preserve"><value>Ingrese una fecha y un monto no mayor a lo adeudado.</value></data>
+  <data name="Enter a name of up to 100 characters." xml:space="preserve"><value>Ingrese un nombre de hasta 100 caracteres.</value></data>
+  <data name="Enter a three-letter currency code other than your main currency, and a rate greater than zero." xml:space="preserve"><value>Ingrese un código de moneda de tres letras distinto a su moneda principal y un tipo de cambio mayor que cero.</value></data>
+  <data name="Enter a valid start date." xml:space="preserve"><value>Ingrese una fecha de inicio válida.</value></data>
+  <data name="Enter what each person owes you. The rest is your own expense." xml:space="preserve"><value>Ingrese lo que le debe cada persona. El resto es su propio gasto.</value></data>
+  <data name="Every person needs a name and an amount greater than zero." xml:space="preserve"><value>Cada persona necesita un nombre y un monto mayor que cero.</value></data>
+  <data name="Exchange rates" xml:space="preserve"><value>Tipos de cambio</value></data>
+  <data name="Expected income" xml:space="preserve"><value>Ingreso esperado</value></data>
+  <data name="Expected income - current expenses" xml:space="preserve"><value>Ingreso esperado - gastos actuales</value></data>
+  <data name="Expected income - spent and planned" xml:space="preserve"><value>Ingreso esperado - gastado y planificado</value></data>
+  <data name="Expected income until then" xml:space="preserve"><value>Ingreso esperado hasta entonces</value></data>
+  <data name="Expense" xml:space="preserve"><value>Gasto</value></data>
+  <data name="Expenses" xml:space="preserve"><value>Gastos</value></data>
+  <data name="Expenses by month" xml:space="preserve"><value>Gastos por mes</value></data>
+  <data name="Filter" xml:space="preserve"><value>Filtrar</value></data>
+  <data name="Gain or loss" xml:space="preserve"><value>Ganancia o pérdida</value></data>
+  <data name="How it was paid" xml:space="preserve"><value>Forma de pago</value></data>
+  <data name="I already have an account" xml:space="preserve"><value>Ya tengo una cuenta</value></data>
+  <data name="Income" xml:space="preserve"><value>Ingreso</value></data>
+  <data name="Incomes" xml:space="preserve"><value>Ingresos</value></data>
+  <data name="Institution" xml:space="preserve"><value>Institución</value></data>
+  <data name="Institutions" xml:space="preserve"><value>Instituciones</value></data>
+  <data name="Interest" xml:space="preserve"><value>Interés</value></data>
+  <data name="Invested" xml:space="preserve"><value>Invertido</value></data>
+  <data name="Invested amount" xml:space="preserve"><value>Monto invertido</value></data>
+  <data name="Investment period (months)" xml:space="preserve"><value>Plazo de inversión (meses)</value></data>
+  <data name="Investment plan" xml:space="preserve"><value>Plan de inversión</value></data>
+  <data name="Investment plans" xml:space="preserve"><value>Planes de inversión</value></data>
+  <data name="Investments" xml:space="preserve"><value>Inversiones</value></data>
+  <data name="last day" xml:space="preserve"><value>último día</value></data>
+  <data name="Latest charges" xml:space="preserve"><value>Últimos cargos</value></data>
+  <data name="Leave unchecked for income you expect but have not received yet." xml:space="preserve"><value>Déjelo sin marcar si espera el ingreso pero aún no lo recibe.</value></data>
+  <data name="Lending" xml:space="preserve"><value>Préstamos</value></data>
+  <data name="Log in" xml:space="preserve"><value>Iniciar sesión</value></data>
+  <data name="Log out" xml:space="preserve"><value>Cerrar sesión</value></data>
+  <data name="Main currency" xml:space="preserve"><value>Moneda principal</value></data>
+  <data name="Make main" xml:space="preserve"><value>Hacer principal</value></data>
+  <data name="Mark received" xml:space="preserve"><value>Marcar como recibido</value></data>
+  <data name="Menu" xml:space="preserve"><value>Menú</value></data>
+  <data name="Money not placed in a plan or in stocks." xml:space="preserve"><value>Dinero que no está en un plan ni en acciones.</value></data>
+  <data name="Money you can spend until your next card payment" xml:space="preserve"><value>Dinero que puede gastar hasta su próximo pago de tarjeta</value></data>
+  <data name="Month" xml:space="preserve"><value>Mes</value></data>
+  <data name="Months" xml:space="preserve"><value>Meses</value></data>
+  <data name="My part" xml:space="preserve"><value>Mi parte</value></data>
+  <data name="Name" xml:space="preserve"><value>Nombre</value></data>
+  <data name="New category" xml:space="preserve"><value>Nueva categoría</value></data>
+  <data name="New password" xml:space="preserve"><value>Nueva contraseña</value></data>
+  <data name="Next payment" xml:space="preserve"><value>Próximo pago</value></data>
+  <data name="No price could be obtained for: {0}" xml:space="preserve"><value>No se pudo obtener el precio de: {0}</value></data>
+  <data name="None" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="Of which received" xml:space="preserve"><value>Del cual recibido</value></data>
+  <data name="Online prices are not configured on this server." xml:space="preserve"><value>Los precios en línea no están configurados en este servidor.</value></data>
+  <data name="Others owe you" xml:space="preserve"><value>Le deben</value></data>
+  <data name="Outstanding" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="Owes" xml:space="preserve"><value>Debe</value></data>
+  <data name="Paid" xml:space="preserve"><value>Pagado</value></data>
+  <data name="Paid from account" xml:space="preserve"><value>Pagado desde la cuenta</value></data>
+  <data name="Password" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="Password changed." xml:space="preserve"><value>Contraseña cambiada.</value></data>
+  <data name="Payment date" xml:space="preserve"><value>Fecha de pago</value></data>
+  <data name="Payment due day" xml:space="preserve"><value>Día límite de pago</value></data>
+  <data name="Payments" xml:space="preserve"><value>Pagos</value></data>
+  <data name="Period" xml:space="preserve"><value>Periodo</value></data>
+  <data name="Person" xml:space="preserve"><value>Persona</value></data>
+  <data name="Planned" xml:space="preserve"><value>Planificado</value></data>
+  <data name="Planned expense" xml:space="preserve"><value>Gasto planificado</value></data>
+  <data name="Planned expenses" xml:space="preserve"><value>Gastos planificados</value></data>
+  <data name="Planned vs. actual" xml:space="preserve"><value>Planificado vs. real</value></data>
+  <data name="Portfolio value" xml:space="preserve"><value>Valor del portafolio</value></data>
+  <data name="Price" xml:space="preserve"><value>Precio</value></data>
+  <data name="Price source" xml:space="preserve"><value>Origen del precio</value></data>
+  <data name="Prices updated." xml:space="preserve"><value>Precios actualizados.</value></data>
+  <data name="Quantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="Record" xml:space="preserve"><value>Registrar</value></data>
+  <data name="Record a card payment" xml:space="preserve"><value>Registrar un pago de tarjeta</value></data>
+  <data name="Remaining credit" xml:space="preserve"><value>Crédito disponible</value></data>
+  <data name="Remember me" xml:space="preserve"><value>Recordarme</value></data>
+  <data name="Remove" xml:space="preserve"><value>Quitar</value></data>
+  <data name="Rename" xml:space="preserve"><value>Renombrar</value></data>
+  <data name="Reports" xml:space="preserve"><value>Reportes</value></data>
+  <data name="Save" xml:space="preserve"><value>Guardar</value></data>
+  <data name="See details" xml:space="preserve"><value>Ver detalles</value></data>
+  <data name="Select a bank." xml:space="preserve"><value>Seleccione un banco.</value></data>
+  <data name="Select a category." xml:space="preserve"><value>Seleccione una categoría.</value></data>
+  <data name="Select a credit card." xml:space="preserve"><value>Seleccione una tarjeta de crédito.</value></data>
+  <data name="Select a valid bank account." xml:space="preserve"><value>Seleccione una cuenta bancaria válida.</value></data>
+  <data name="Select a valid currency." xml:space="preserve"><value>Seleccione una moneda válida.</value></data>
+  <data name="Select an institution." xml:space="preserve"><value>Seleccione una institución.</value></data>
+  <data name="Select..." xml:space="preserve"><value>Seleccione...</value></data>
+  <data name="Settings and currencies" xml:space="preserve"><value>Configuración y monedas</value></data>
+  <data name="Settled" xml:space="preserve"><value>Saldado</value></data>
+  <data name="Setup" xml:space="preserve"><value>Catálogos</value></data>
+  <data name="Shared" xml:space="preserve"><value>Compartido</value></data>
+  <data name="Shared payments" xml:space="preserve"><value>Pagos compartidos</value></data>
+  <data name="Show" xml:space="preserve"><value>Mostrar</value></data>
+  <data name="Sign up" xml:space="preserve"><value>Registrarse</value></data>
+  <data name="Spent + unpaid planned" xml:space="preserve"><value>Gastado + planificado sin pagar</value></data>
+  <data name="Split a payment" xml:space="preserve"><value>Dividir un pago</value></data>
+  <data name="Split equally, including me" xml:space="preserve"><value>Dividir en partes iguales, incluyéndome</value></data>
+  <data name="Split equally, without me" xml:space="preserve"><value>Dividir en partes iguales, sin mí</value></data>
+  <data name="Split with other people" xml:space="preserve"><value>Dividir con otras personas</value></data>
+  <data name="Start date" xml:space="preserve"><value>Fecha de inicio</value></data>
+  <data name="Statements" xml:space="preserve"><value>Estados de cuenta</value></data>
+  <data name="Status" xml:space="preserve"><value>Estado</value></data>
+  <data name="Stock" xml:space="preserve"><value>Acción</value></data>
+  <data name="Stocks" xml:space="preserve"><value>Acciones</value></data>
+  <data name="Symbol" xml:space="preserve"><value>Símbolo</value></data>
+  <data name="The bank account uses {0}; the currency must match." xml:space="preserve"><value>La cuenta bancaria usa {0}; la moneda debe coincidir.</value></data>
+  <data name="The credit card uses {0}; the currency must match." xml:space="preserve"><value>La tarjeta de crédito usa {0}; la moneda debe coincidir.</value></data>
+  <data name="The currency cannot be changed because there are transactions." xml:space="preserve"><value>No se puede cambiar la moneda porque hay movimientos.</value></data>
+  <data name="The password could not be changed. Check the current password and the rules for the new one." xml:space="preserve"><value>No se pudo cambiar la contraseña. Revise la contraseña actual y las reglas para la nueva.</value></data>
+  <data name="The period closes the day before, one month later. For example, 15 means from the 15th to the 14th." xml:space="preserve"><value>El periodo cierra el día anterior del mes siguiente. Por ejemplo, 15 significa del 15 al 14.</value></data>
+  <data name="This bank has accounts or cards. Delete or move them first." xml:space="preserve"><value>Este banco tiene cuentas o tarjetas. Elimínelas o muévalas primero.</value></data>
+  <data name="This category is in use and cannot be removed." xml:space="preserve"><value>Esta categoría está en uso y no se puede quitar.</value></data>
+  <data name="This currency is in use and cannot be removed." xml:space="preserve"><value>Esta moneda está en uso y no se puede quitar.</value></data>
+  <data name="This institution has plans or stocks. Delete them first." xml:space="preserve"><value>Esta institución tiene planes o acciones. Elimínelos primero.</value></data>
+  <data name="This month" xml:space="preserve"><value>Este mes</value></data>
+  <data name="This month already has planned expenses." xml:space="preserve"><value>Este mes ya tiene gastos planificados.</value></data>
+  <data name="Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Total of my expenses" xml:space="preserve"><value>Total de mis gastos</value></data>
+  <data name="Total owed" xml:space="preserve"><value>Total adeudado</value></data>
+  <data name="Total value" xml:space="preserve"><value>Valor total</value></data>
+  <data name="Totals are converted with the current rates." xml:space="preserve"><value>Los totales se convierten con los tipos de cambio actuales.</value></data>
+  <data name="Type" xml:space="preserve"><value>Tipo</value></data>
+  <data name="Unpaid planned expenses" xml:space="preserve"><value>Gastos planificados sin pagar</value></data>
+  <data name="Update online prices" xml:space="preserve"><value>Actualizar precios en línea</value></data>
+  <data name="Value" xml:space="preserve"><value>Valor</value></data>
+  <data name="Value of 1 unit" xml:space="preserve"><value>Valor de 1 unidad</value></data>
+  <data name="What others owe cannot exceed the total amount." xml:space="preserve"><value>Lo que deben los demás no puede superar el monto total.</value></data>
+  <data name="Account locked. Try again in a few minutes." xml:space="preserve"><value>Cuenta bloqueada. Intente de nuevo en unos minutos.</value></data>
+  <data name="Invalid e-mail or password." xml:space="preserve"><value>Correo o contraseña incorrectos.</value></data>
+  <data name="Not started" xml:space="preserve"><value>Sin iniciar</value></data>
+  <data name="Matured" xml:space="preserve"><value>Vencido</value></data>
+  <data name="Received" xml:space="preserve"><value>Recibido</value></data>
+  <data name="Expected" xml:space="preserve"><value>Esperado</value></data>
+  <data name="After card payments" xml:space="preserve"><value>Después de pagar tarjetas</value></data>
+  <data name="Bank balances - card amounts due next" xml:space="preserve"><value>Saldos bancarios - próximos pagos de tarjeta</value></data>
+  <data name="After cards and planned expenses" xml:space="preserve"><value>Después de tarjetas y gastos planificados</value></data>
+  <data name="Bank balances - card amounts due next - unpaid planned expenses" xml:space="preserve"><value>Saldos bancarios - próximos pagos de tarjeta - gastos planificados sin pagar</value></data>
+  <data name="Including expected income" xml:space="preserve"><value>Incluyendo el ingreso esperado</value></data>
+  <data name="Bank balances + expected income - card amounts due - unpaid planned" xml:space="preserve"><value>Saldos bancarios + ingreso esperado - pagos de tarjeta - planificado sin pagar</value></data>
+  <data name="The {0} field is required." xml:space="preserve"><value>El campo {0} es obligatorio.</value></data>
+  <data name="The {0} field must be between {1} and {2}." xml:space="preserve"><value>El campo {0} debe estar entre {1} y {2}.</value></data>
+  <data name="The {0} field must be at most {1} characters." xml:space="preserve"><value>El campo {0} debe tener como máximo {1} caracteres.</value></data>
+  <data name="The {0} field is not a valid e-mail address." xml:space="preserve"><value>El campo {0} no es un correo válido.</value></data>
+  <data name="The passwords do not match." xml:space="preserve"><value>Las contraseñas no coinciden.</value></data>
+  <data name="The {0} field has an invalid format." xml:space="preserve"><value>El campo {0} tiene un formato no válido.</value></data>
+  <data name="A value is required." xml:space="preserve"><value>Se requiere un valor.</value></data>
+  <data name="The {0} field must be a number." xml:space="preserve"><value>El campo {0} debe ser un número.</value></data>
+  <data name="The value '{0}' is not valid." xml:space="preserve"><value>El valor '{0}' no es válido.</value></data>
+  <data name="That e-mail is already registered." xml:space="preserve"><value>Ese correo ya está registrado.</value></data>
+  <data name="Enter a valid e-mail address." xml:space="preserve"><value>Ingrese un correo válido.</value></data>
+  <data name="The password must have at least 8 characters." xml:space="preserve"><value>La contraseña debe tener al menos 8 caracteres.</value></data>
+  <data name="The password needs a number." xml:space="preserve"><value>La contraseña necesita un número.</value></data>
+  <data name="The password needs a lower case letter." xml:space="preserve"><value>La contraseña necesita una letra minúscula.</value></data>
+  <data name="The password needs an upper case letter." xml:space="preserve"><value>La contraseña necesita una letra mayúscula.</value></data>
+  <data name="The password needs more different characters." xml:space="preserve"><value>La contraseña necesita más caracteres distintos.</value></data>
+  <data name="The account could not be created." xml:space="preserve"><value>No se pudo crear la cuenta.</value></data>
+  <data name="Rent" xml:space="preserve"><value>Alquiler</value></data>
+  <data name="Insurance" xml:space="preserve"><value>Seguros</value></data>
+  <data name="Groceries" xml:space="preserve"><value>Supermercado</value></data>
+  <data name="Gasoline" xml:space="preserve"><value>Gasolina</value></data>
+  <data name="Utilities" xml:space="preserve"><value>Servicios</value></data>
+  <data name="Dining" xml:space="preserve"><value>Restaurantes</value></data>
+  <data name="Health" xml:space="preserve"><value>Salud</value></data>
+  <data name="Entertainment" xml:space="preserve"><value>Entretenimiento</value></data>
+  <data name="Education" xml:space="preserve"><value>Educación</value></data>
+  <data name="Other" xml:space="preserve"><value>Otros</value></data>
+  <data name="Checking" xml:space="preserve"><value>Corriente</value></data>
+  <data name="Savings" xml:space="preserve"><value>Ahorros</value></data>
+  <data name="Cash" xml:space="preserve"><value>Efectivo</value></data>
+  <data name="DebitCard" xml:space="preserve"><value>Tarjeta de débito</value></data>
+  <data name="CreditCard" xml:space="preserve"><value>Tarjeta de crédito</value></data>
+  <data name="BankTransfer" xml:space="preserve"><value>Transferencia bancaria</value></data>
+  <data name="Salary" xml:space="preserve"><value>Salario</value></data>
+  <data name="Freelance" xml:space="preserve"><value>Trabajo independiente</value></data>
+  <data name="Sale" xml:space="preserve"><value>Venta</value></data>
+  <data name="InvestmentReturn" xml:space="preserve"><value>Rendimiento de inversión</value></data>
+  <data name="Gift" xml:space="preserve"><value>Regalo</value></data>
+  <data name="Simple" xml:space="preserve"><value>Simple</value></data>
+  <data name="Monthly" xml:space="preserve"><value>Mensual</value></data>
+  <data name="Manual" xml:space="preserve"><value>Manual</value></data>
+  <data name="Online" xml:space="preserve"><value>En línea</value></data>
+  <data name="Manage users" xml:space="preserve"><value>Administrar usuarios</value></data>
+  <data name="Deleting a user permanently deletes all of their budget data." xml:space="preserve"><value>Eliminar un usuario borra permanentemente todos sus datos de presupuesto.</value></data>
+  <data name="Role" xml:space="preserve"><value>Rol</value></data>
+  <data name="Administrator" xml:space="preserve"><value>Administrador</value></data>
+  <data name="User" xml:space="preserve"><value>Usuario</value></data>
+  <data name="Locked" xml:space="preserve"><value>Bloqueado</value></data>
+  <data name="Active" xml:space="preserve"><value>Activo</value></data>
+  <data name="Remove administrator" xml:space="preserve"><value>Quitar administrador</value></data>
+  <data name="Make administrator" xml:space="preserve"><value>Hacer administrador</value></data>
+  <data name="Unlock account" xml:space="preserve"><value>Desbloquear cuenta</value></data>
+  <data name="Lock account" xml:space="preserve"><value>Bloquear cuenta</value></data>
+  <data name="Delete this user and all of their data?" xml:space="preserve"><value>¿Eliminar este usuario y todos sus datos?</value></data>
+  <data name="Delete account" xml:space="preserve"><value>Eliminar cuenta</value></data>
+  <data name="You cannot change your own administrator access." xml:space="preserve"><value>No puede cambiar su propio acceso de administrador.</value></data>
+  <data name="The last administrator cannot be removed." xml:space="preserve"><value>No se puede quitar al último administrador.</value></data>
+  <data name="You cannot lock your own account." xml:space="preserve"><value>No puede bloquear su propia cuenta.</value></data>
+  <data name="You cannot delete your own account." xml:space="preserve"><value>No puede eliminar su propia cuenta.</value></data>
+  <data name="Administrator access removed." xml:space="preserve"><value>Se quitó el acceso de administrador.</value></data>
+  <data name="Administrator access granted." xml:space="preserve"><value>Se otorgó el acceso de administrador.</value></data>
+  <data name="Account unlocked." xml:space="preserve"><value>Cuenta desbloqueada.</value></data>
+  <data name="Account locked." xml:space="preserve"><value>Cuenta bloqueada.</value></data>
+  <data name="User account deleted." xml:space="preserve"><value>Se eliminó la cuenta del usuario.</value></data>
+  <data name="The user account could not be changed: {0}" xml:space="preserve"><value>No se pudo cambiar la cuenta del usuario: {0}</value></data>
+  <data name="YOUR MONEY, IN FOCUS" xml:space="preserve"><value>TUS FINANZAS EN CLARO</value></data>
+  <data name="WORKSPACE" xml:space="preserve"><value>ESPACIO DE TRABAJO</value></data>
+  <data name="YOUR FINANCES" xml:space="preserve"><value>TUS FINANZAS</value></data>
+  <data name="SIGNED IN AS" xml:space="preserve"><value>SESIÓN INICIADA COMO</value></data>
+  <data name="YOUR FINANCIAL OVERVIEW" xml:space="preserve"><value>TU RESUMEN FINANCIERO</value></data>
+  <data name="A clearer view of your money, all in one place." xml:space="preserve"><value>Una visión más clara de tu dinero, todo en un solo lugar.</value></data>
+  <data name="YOUR SPENDING PICTURE" xml:space="preserve"><value>UNA MIRADA A TUS GASTOS</value></data>
+  <data name="No credit cards yet." xml:space="preserve"><value>Aún no hay tarjetas de crédito.</value></data>
+</root>

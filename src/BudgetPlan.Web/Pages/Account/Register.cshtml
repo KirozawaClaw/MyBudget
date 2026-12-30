@@ -1,0 +1,36 @@
+@page
+@model BudgetPlan.Web.Pages.Account.RegisterModel
+@{ ViewData["Title"] = L["Sign up"]; }
+
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <h1>@L["Sign up"]</h1>
+        <form method="post">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label"></label>
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label"></label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">@L["At least 8 characters, with upper case, lower case and a number."]</div>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="Input.BaseCurrency" class="form-label"></label>
+                <select asp-for="Input.BaseCurrency" class="form-select">
+                    @foreach (var code in Currencies.Common)
+                    {
+                        <option value="@code">@code</option>
+                    }
+                </select>
+            </div>
+            <button class="btn btn-primary">@L["Create account"]</button>
+            <a asp-page="Login" class="ms-3">@L["I already have an account"]</a>
+        </form>
+    </div>
+</div>

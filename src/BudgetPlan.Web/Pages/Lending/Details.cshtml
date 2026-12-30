@@ -1,0 +1,70 @@
+@page "{id:int}"
+@model BudgetPlan.Web.Pages.Lending.DetailsModel
+@{
+    var expense = Model.Expense;
+    ViewData["Title"] = expense.Description;
+    var accounts = (await Model.AccountOptions()).Where(a => a.Currency == expense.Currency).ToList();
+}
+
+<h1>@expense.Description</h1>
+<p>
+    @Fmt.Date(expense.Date) · @L["Total"]: @Fmt.Money(expense.Amount, expense.Currency) · @L["My part"]: @Fmt.Money(expense.OwnAmount, expense.Currency)
+    <a asp-page="/Expenses/Edit" asp-route-id="@expense.Id" class="ms-2">@L["Edit split"]</a>
+</p>
+
+@foreach (var share in expense.Shares.OrderBy(s => s.Person))
+{
+    <div class="card mb-3">
+        <div class="card-header d-flex justify-content-between">
+            <strong>@share.Person</strong>
+            <span>@L["Owes"]: @Fmt.Money(share.Amount, expense.Currency) · @L["Outstanding"]: @Fmt.Money(share.Outstanding, expense.Currency)</span>
+        </div>
+        <div class="card-body">
+            @if (share.Repayments.Count > 0)
+            {
+                <table class="table table-sm">
+                    <tbody>
+                        @foreach (var r in share.Repayments.OrderBy(r => r.Date))
+                        {
+                            <tr>
+                                <td>@Fmt.Date(r.Date)</td>
+                                <td>@r.BankAccount?.Name</td>
+                                <td class="amount">@Fmt.Money(r.Amount, expense.Currency)</td>
+                                <td class="text-end"><partial name="_Delete" model="r.Id" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            @if (share.Outstanding > 0)
+            {
+                <form method="post" asp-page-handler="Repay" asp-route-id="@expense.Id" class="row g-2 align-items-end">
+                    <input type="hidden" name="shareId" value="@share.Id" />
+                    <div class="col-sm-3">
+                        <label class="form-label">@L["Date"]</label>
+                        <input class="form-control" name="date" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required aria-label="@L["Date"]" />
+                    </div>
+                    <div class="col-sm-3">
+                        <label class="form-label">@L["Amount"]</label>
+                        <input class="form-control" name="amount" type="number" step="0.01" min="0.01" max="@share.Outstanding" value="@share.Outstanding.ToString("0.00")" required data-money data-money-currency="@expense.Currency" aria-label="@L["Amount"]" />
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label">@L["Deposit into account"]</label>
+                        <select class="form-select" name="bankAccountId" aria-label="@L["Deposit into account"]">
+                            <option value="">@L["None"]</option>
+                            @foreach (var a in accounts)
+                            {
+                                <option value="@a.Id">@a.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-2"><button class="btn btn-primary">@L["Add payment"]</button></div>
+                </form>
+            }
+            else
+            {
+                <span class="badge text-bg-success">@L["Settled"]</span>
+            }
+        </div>
+    </div>
+}

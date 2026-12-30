@@ -1,0 +1,39 @@
+@page
+@model BudgetPlan.Web.Pages.Lending.IndexModel
+@{ ViewData["Title"] = L["Lending"]; }
+
+<h1>@L["Lending"]</h1>
+<a asp-page="/Expenses/Edit" asp-route-split="true" class="btn btn-primary mb-3">@L["Split a payment"]</a>
+
+<h2 class="h4">@L["Balance by person"]</h2>
+<table class="table">
+    <thead><tr><th>@L["Person"]</th><th class="amount">@L["Owes"]</th><th class="amount">@L["Paid"]</th><th class="amount">@L["Outstanding"]</th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.People)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td class="amount">@Fmt.Money(p.Owed, Model.Rates.Base)</td>
+                <td class="amount">@Fmt.Money(p.Repaid, Model.Rates.Base)</td>
+                <td class="amount">@Fmt.Money(p.Owed - p.Repaid, Model.Rates.Base)</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h4">@L["Shared payments"]</h2>
+<table class="table">
+    <thead><tr><th>@L["Date"]</th><th>@L["Description"]</th><th class="amount">@L["Total"]</th><th class="amount">@L["Outstanding"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var e in Model.Items)
+        {
+            <tr>
+                <td>@Fmt.Date(e.Date)</td>
+                <td>@e.Description</td>
+                <td class="amount">@Fmt.Money(e.Amount, e.Currency)</td>
+                <td class="amount">@Fmt.Money(e.Shares.Sum(s => s.Outstanding), e.Currency)</td>
+                <td class="text-end"><a asp-page="Details" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">@L["Payments"]</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,65 @@
+@page
+@model BudgetPlan.Web.Pages.Expenses.IndexModel
+@{ ViewData["Title"] = L["Expenses"]; }
+
+<h1>@L["Expenses"]</h1>
+<a asp-page="Edit" class="btn btn-primary mb-3">@L["Add expense"]</a>
+<a asp-page="Edit" asp-route-split="true" class="btn btn-outline-primary mb-3">@L["Split a payment"]</a>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+        <label class="form-label" for="month">@L["Month"]</label>
+        <input class="form-control" type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" />
+    </div>
+    <div class="col-sm-3">
+        <label class="form-label" for="category">@L["Category"]</label>
+        <select class="form-select" id="category" name="CategoryId" asp-for="CategoryId" asp-items="await Model.CategoryOptions()">
+            <option value="">@L["All categories"]</option>
+        </select>
+    </div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@L["Date"]</th><th>@L["Description"]</th><th>@L["Category"]</th><th>@L["How it was paid"]</th>
+                <th>@L["Card payment date"]</th><th class="amount">@L["Amount"]</th><th class="amount">@L["My part"]</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Model.Items)
+            {
+                <tr>
+                    <td>@Fmt.Date(e.Date)</td>
+                    <td>
+                        @e.Description
+                        @if (e.Shares.Count > 0)
+                        {
+                            <a class="badge text-bg-info" asp-page="/Lending/Details" asp-route-id="@e.Id">@L["Shared"]</a>
+                        }
+                    </td>
+                    <td>@CategoryNames.Display(e.Category!.Name, L)</td>
+                    <td>@L[e.Method.ToString()] <small class="text-muted">@(e.CreditCard?.Name ?? e.BankAccount?.Name)</small></td>
+                    <td>@(e.DueDate is DateOnly due ? Fmt.Date(due) : "")</td>
+                    <td class="amount">@Fmt.Money(e.Amount, e.Currency)</td>
+                    <td class="amount">@Fmt.Money(e.OwnAmount, e.Currency)</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@e.Id" asp-route-Month="@Model.Month" asp-route-CategoryId="@Model.CategoryId" class="d-inline" data-confirm="@L["Delete this record?"]">
+                            <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="6">@L["Total of my expenses"]</th>
+                <th class="amount">@Fmt.Money(Model.Items.Sum(e => Model.Rates.ToBase(e.OwnAmount, e.Currency)), Model.Rates.Base)</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+</div>

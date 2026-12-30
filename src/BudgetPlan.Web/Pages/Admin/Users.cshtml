@@ -1,0 +1,43 @@
+@page
+@model BudgetPlan.Web.Pages.Admin.UsersModel
+@{
+    ViewData["Title"] = L["Manage users"];
+}
+
+<h1>@L["Manage users"]</h1>
+<p class="text-muted">@L["Deleting a user permanently deletes all of their budget data."]</p>
+
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>@L["E-mail"]</th>
+                <th>@L["Role"]</th>
+                <th>@L["Status"]</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Items)
+            {
+                <tr>
+                    <td>@user.Email</td>
+                    <td>@(user.IsAdministrator ? L["Administrator"] : L["User"])</td>
+                    <td>@(user.IsLocked ? L["Locked"] : L["Active"])</td>
+                    <td class="text-end text-nowrap">
+                        <form method="post" asp-page-handler="ToggleAdmin" asp-route-id="@user.Id" class="d-inline">
+                            <button class="btn btn-sm btn-outline-primary">@L[user.IsAdministrator ? "Remove administrator" : "Make administrator"]</button>
+                        </form>
+                        <form method="post" asp-page-handler="ToggleLockout" asp-route-id="@user.Id" class="d-inline">
+                            <button class="btn btn-sm btn-outline-warning">@L[user.IsLocked ? "Unlock account" : "Lock account"]</button>
+                        </form>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" class="d-inline"
+                              data-confirm="@L["Delete this user and all of their data?"]">
+                            <button class="btn btn-sm btn-outline-danger">@L["Delete account"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,4 @@
+@model int
+<form method="post" asp-page-handler="Delete" asp-route-id="@Model" class="d-inline" data-confirm="@L["Delete this record?"]">
+    <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+</form>

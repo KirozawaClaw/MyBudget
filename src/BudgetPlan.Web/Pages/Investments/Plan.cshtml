@@ -1,0 +1,45 @@
+@page "{id:int?}"
+@model BudgetPlan.Web.Pages.Investments.PlanModel
+@{ ViewData["Title"] = L["Investment plan"]; }
+
+<h1>@L["Investment plan"]</h1>
+<form method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.InstitutionId" class="form-label"></label>
+        <select asp-for="Input.InstitutionId" class="form-select" data-money-institution>
+            <option value="">@L["Select..."]</option>
+            @foreach (var institution in await Model.InstitutionCurrencyOptions())
+            {
+                <option value="@institution.Id" data-currency="@institution.Currency" selected="@(Model.Input.InstitutionId == institution.Id)">@institution.Text</option>
+            }
+        </select>
+        <div class="form-text"><a asp-page="Institution">@L["Add institution"]</a></div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Principal" class="form-label"></label>
+        <input asp-for="Input.Principal" type="number" step="0.01" min="0.01" class="form-control" data-money />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.StartDate" class="form-label"></label>
+        <input asp-for="Input.StartDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.TermMonths" class="form-label"></label>
+        <input asp-for="Input.TermMonths" class="form-control" min="1" max="600" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.AnnualRate" class="form-label"></label>
+        <input asp-for="Input.AnnualRate" type="number" step="any" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Compounding" class="form-label"></label>
+        <select asp-for="Input.Compounding" asp-items="Model.EnumOptions<Compounding>()" class="form-select"></select>
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button>
+    <a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

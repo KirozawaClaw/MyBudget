@@ -1,0 +1,39 @@
+@page "{id:int?}"
+@model BudgetPlan.Web.Pages.Cards.EditModel
+@{ ViewData["Title"] = L["Credit card"]; }
+
+<h1>@L["Credit card"]</h1>
+<form method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.BankId" class="form-label"></label>
+        <select asp-for="Input.BankId" asp-items="await Model.BankOptions()" class="form-select">
+            <option value="">@L["Select..."]</option>
+        </select>
+        <div class="form-text"><a asp-page="/Banks/Edit">@L["Add bank"]</a></div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Currency" class="form-label"></label>
+        <select asp-for="Input.Currency" asp-items="await Model.CurrencyOptions()" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.PeriodStartDay" class="form-label"></label>
+        <input asp-for="Input.PeriodStartDay" class="form-control" min="1" max="31" />
+        <div class="form-text">@L["The period closes the day before, one month later. For example, 15 means from the 15th to the 14th."]</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.PaymentDay" class="form-label"></label>
+        <input asp-for="Input.PaymentDay" class="form-control" min="1" max="31" />
+        <div class="form-text">@L["Charges are paid on the first due day after their period closes."]</div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.CreditLimit" class="form-label"></label>
+        <input asp-for="Input.CreditLimit" type="number" step="0.01" min="0" class="form-control" data-money />
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button>
+    <a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

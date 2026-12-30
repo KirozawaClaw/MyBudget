@@ -1,0 +1,37 @@
+@page "{id:int?}"
+@model BudgetPlan.Web.Pages.Accounts.EditModel
+@{ ViewData["Title"] = L["Bank account"]; }
+
+<h1>@L["Bank account"]</h1>
+<form method="post" class="col-md-6">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label"></label>
+        <input asp-for="Input.Name" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.BankId" class="form-label"></label>
+        <select asp-for="Input.BankId" asp-items="await Model.BankOptions()" class="form-select">
+            <option value="">@L["Select..."]</option>
+        </select>
+        <div class="form-text"><a asp-page="/Banks/Edit">@L["Add bank"]</a></div>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Type" class="form-label"></label>
+        <select asp-for="Input.Type" asp-items="Model.EnumOptions<AccountType>()" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Currency" class="form-label"></label>
+        <select asp-for="Input.Currency" asp-items="await Model.CurrencyOptions()" class="form-select"></select>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.Balance" class="form-label"></label>
+        <input asp-for="Input.Balance" type="number" step="0.01" class="form-control" data-money />
+    </div>
+    <div class="form-check mb-3">
+        <input asp-for="Input.IncludeInAvailable" class="form-check-input" />
+        <label asp-for="Input.IncludeInAvailable" class="form-check-label"></label>
+    </div>
+    <button class="btn btn-primary">@L["Save"]</button>
+    <a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>

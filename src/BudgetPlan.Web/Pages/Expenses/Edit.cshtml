@@ -1,0 +1,88 @@
+@page "{id:int?}"
+@model BudgetPlan.Web.Pages.Expenses.EditModel
+@{ ViewData["Title"] = L["Expense"]; }
+
+<h1>@L["Expense"]</h1>
+<form method="post" class="col-lg-8">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label asp-for="Input.Date" class="form-label"></label>
+            <input asp-for="Input.Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.Amount" class="form-label"></label>
+            <input asp-for="Input.Amount" type="number" step="0.01" min="0.01" class="form-control" data-money />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.Currency" class="form-label"></label>
+            <select asp-for="Input.Currency" asp-items="await Model.CurrencyOptions()" class="form-select" data-currency-field></select>
+        </div>
+        <div class="col-md-8">
+            <label asp-for="Input.Description" class="form-label"></label>
+            <input asp-for="Input.Description" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.CategoryId" class="form-label"></label>
+            <select asp-for="Input.CategoryId" asp-items="await Model.CategoryOptions()" class="form-select">
+                <option value="">@L["Select..."]</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Input.Method" class="form-label"></label>
+            <select asp-for="Input.Method" asp-items="Model.EnumOptions<PaymentMethod>()" class="form-select" data-payment-method></select>
+        </div>
+        <div class="col-md-8" data-method-group="card">
+            <label asp-for="Input.CreditCardId" class="form-label"></label>
+            <select asp-for="Input.CreditCardId" class="form-select" data-sets-currency>
+                <option value="">@L["Select..."]</option>
+                @foreach (var c in await Model.CardOptions())
+                {
+                    <option value="@c.Id" data-currency="@c.Currency" selected="@(Model.Input.CreditCardId == c.Id)">@c.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-8" data-method-group="account">
+            <label asp-for="Input.BankAccountId" class="form-label"></label>
+            <select asp-for="Input.BankAccountId" class="form-select" data-sets-currency>
+                <option value="">@L["None"]</option>
+                @foreach (var a in await Model.AccountOptions())
+                {
+                    <option value="@a.Id" data-currency="@a.Currency" selected="@(Model.Input.BankAccountId == a.Id)">@a.Text</option>
+                }
+            </select>
+        </div>
+    </div>
+
+    <details class="card mb-3" open="@Model.IsSplit">
+        <summary class="card-header">@L["Split with other people"]</summary>
+        <div class="card-body">
+            <p class="text-muted">@L["Enter what each person owes you. The rest is your own expense."]</p>
+            <div id="shares">
+                @for (var i = 0; i < Model.Input.Shares.Count; i++)
+                {
+                    <div class="row g-2 mb-2 share-row">
+                        <input type="hidden" asp-for="Input.Shares[i].Id" />
+                        <div class="col-6"><input asp-for="Input.Shares[i].Person" class="form-control share-name" placeholder="@L["Person"]" aria-label="@L["Person"]" /></div>
+                        <div class="col-4"><input asp-for="Input.Shares[i].Amount" type="number" step="0.01" min="0" class="form-control share-amount" data-money placeholder="@L["Owes"]" aria-label="@L["Owes"]" /></div>
+                        <div class="col-2"><button type="button" class="btn btn-outline-danger remove-share">@L["Remove"]</button></div>
+                    </div>
+                }
+            </div>
+            <template id="share-template">
+                <div class="row g-2 mb-2 share-row">
+                    <input type="hidden" name="Input.Shares[__index__].Id" value="0" />
+                    <div class="col-6"><input name="Input.Shares[__index__].Person" maxlength="100" class="form-control share-name" placeholder="@L["Person"]" aria-label="@L["Person"]" /></div>
+                    <div class="col-4"><input name="Input.Shares[__index__].Amount" type="number" step="0.01" min="0" class="form-control share-amount" data-money placeholder="@L["Owes"]" aria-label="@L["Owes"]" /></div>
+                    <div class="col-2"><button type="button" class="btn btn-outline-danger remove-share">@L["Remove"]</button></div>
+                </div>
+            </template>
+            <button type="button" id="add-share" class="btn btn-outline-primary">@L["Add person"]</button>
+            <button type="button" id="split-with-me" class="btn btn-outline-secondary">@L["Split equally, including me"]</button>
+            <button type="button" id="split-others" class="btn btn-outline-secondary">@L["Split equally, without me"]</button>
+        </div>
+    </details>
+
+    <button class="btn btn-primary">@L["Save"]</button>
+    <a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>
