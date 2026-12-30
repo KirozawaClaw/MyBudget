@@ -74,6 +74,7 @@ function initializeMoney(input) {
         }
         const currency = input.dataset.moneyCurrency
             || input.form.querySelector('select[name="Input.Currency"]')?.value
+            || input.form.querySelector('[data-money-account]')?.selectedOptions[0]?.dataset.currency
             || input.form.querySelector('[data-money-institution]')?.selectedOptions[0]?.dataset.currency;
         let raw = value;
         if (/[eE]/.test(raw)) {

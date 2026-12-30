@@ -1,0 +1,57 @@
+@page
+@model BudgetPlan.Web.Pages.ImportModel
+@{
+    ViewData["Title"] = Model.IsExpense ? L["Import expenses"] : L["Import incomes"];
+}
+
+<h1>@ViewData["Title"]</h1>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form method="post" enctype="multipart/form-data" class="import-form">
+            <input type="hidden" asp-for="Kind" />
+            <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+            <p>@L["Choose a UTF-8 CSV file or paste rows copied from a spreadsheet."]</p>
+            <div class="mb-3">
+                <label asp-for="CsvFile" class="form-label">@L["CSV file"]</label>
+                <input asp-for="CsvFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" class="form-control" />
+            </div>
+            <div class="mb-3">
+                <label asp-for="CsvText" class="form-label">@L["Or paste CSV or spreadsheet data"]</label>
+                <textarea asp-for="CsvText" class="form-control import-text" rows="10" spellcheck="false"></textarea>
+            </div>
+            @if (Model.DuplicateCount > 0)
+            {
+                <div class="form-check mb-3">
+                    <input asp-for="ConfirmDuplicates" class="form-check-input" />
+                    <label asp-for="ConfirmDuplicates" class="form-check-label">@L["Import possible duplicates anyway"]</label>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">@L["Import transactions"]</button>
+            <a asp-page="@(Model.IsExpense ? "/Expenses/Index" : "/Incomes/Index")" class="btn btn-link">@L["Cancel"]</a>
+        </form>
+    </div>
+    <div class="col-lg-5">
+        <section class="import-guide">
+            <h2 class="h5">@L["Template and instructions"]</h2>
+            <p>@L["Include the headers shown below. Separate CSV fields with commas, or paste tab-separated spreadsheet cells."]</p>
+            @if (Model.IsExpense)
+            {
+                <pre><code>Date,Amount,Currency,Description,Category,PaymentMethod,BankAccount,CreditCard
+2026-02-14,35.50,USD,Groceries,Groceries,Cash,,
+2026-02-15,75.00,USD,Fuel,Gasoline,CreditCard,,Visa</code></pre>
+                <p>@L["PaymentMethod: Cash, DebitCard, CreditCard, BankTransfer, or Other."]</p>
+                <p>@L["CreditCard is required for credit-card expenses. BankAccount is optional for debit-card and bank-transfer expenses."]</p>
+            }
+            else
+            {
+                <pre><code>Date,Amount,Currency,Description,Type,Received,BankAccount
+2026-02-14,1500.00,USD,Salary,Salary,true,Checking
+2026-02-20,80.00,USD,Sale,Sale,false,</code></pre>
+                <p>@L["Type: Salary, Freelance, Sale, InvestmentReturn, Gift, or Other."]</p>
+                <p>@L["Received must be true or false. BankAccount is optional."]</p>
+            }
+            <p>@L["Use YYYY-MM-DD dates, positive amounts with a decimal point, and your existing category, account, and card names."]</p>
+            <p>@L["A batch is saved only if every row is valid. Re-importing can create duplicates."]</p>
+        </section>
+    </div>
+</div>

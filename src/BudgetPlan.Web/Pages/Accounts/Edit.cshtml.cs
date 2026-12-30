@@ -32,10 +32,11 @@ public class EditModel(AppDbContext db) : AppPageModel(db)
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
-    public async Task<IActionResult> OnGetAsync(int? id)
+    public async Task<IActionResult> OnGetAsync(int? id, AccountType type = AccountType.Checking)
     {
         if (id is null)
         {
+            Input.Type = type;
             Input.Currency = (await Queries.Rates()).Base;
             return Page();
         }
@@ -60,8 +61,12 @@ public class EditModel(AppDbContext db) : AppPageModel(db)
             && (await Db.Expenses.AnyAsync(x => x.BankAccountId == id)
                 || await Db.Incomes.AnyAsync(x => x.BankAccountId == id)
                 || await Db.CardPayments.AnyAsync(x => x.BankAccountId == id)
-                || await Db.Repayments.AnyAsync(x => x.BankAccountId == id)))
+                || await Db.Repayments.AnyAsync(x => x.BankAccountId == id)
+                || await Db.SavingsActivities.AnyAsync(x => x.SavingsAccountId == id || x.TransferAccountId == id)))
             Error("The currency cannot be changed because there are transactions.");
+        if (id is not null && account.Type != Input.Type
+            && await Db.SavingsActivities.AnyAsync(x => x.SavingsAccountId == id || x.TransferAccountId == id))
+            Error("The account type cannot be changed while it has savings activity.");
         if (!ModelState.IsValid) return Page();
 
         account.Name = Input.Name.Trim();

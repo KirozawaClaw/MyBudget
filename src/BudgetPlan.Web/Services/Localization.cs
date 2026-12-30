@@ -25,7 +25,7 @@ public static class Fmt
 
 public static class CategoryNames
 {
-    private static readonly Dictionary<string, string> Defaults = new(StringComparer.Ordinal)
+    private static readonly Dictionary<string, string> Defaults = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Rent"] = "Rent", ["Alquiler"] = "Rent",
         ["Insurance"] = "Insurance", ["Seguros"] = "Insurance",
@@ -41,6 +41,8 @@ public static class CategoryNames
 
     public static string Display(string name, IStringLocalizer localizer) =>
         Defaults.TryGetValue(name, out var key) ? localizer[key].Value : name;
+
+    public static string Canonical(string name) => Defaults.GetValueOrDefault(name, name);
 }
 
 /// <summary>Gives validation attributes without a message a localizable one.</summary>

@@ -25,6 +25,7 @@ public abstract class Entity : IOwned
 }
 
 public enum AccountType { Checking, Savings }
+public enum SavingsActivityType { Deposit, Withdrawal, Dividend }
 public enum PaymentMethod { Cash, DebitCard, CreditCard, BankTransfer, Other }
 public enum IncomeType { Salary, Freelance, Sale, InvestmentReturn, Gift, Other }
 public enum Compounding { Simple, Monthly }
@@ -45,6 +46,19 @@ public class BankAccount : Entity
     [ConcurrencyCheck]
     public decimal Balance { get; set; }
     public bool IncludeInAvailable { get; set; } = true;
+}
+
+public class SavingsActivity : Entity
+{
+    public int SavingsAccountId { get; set; }
+    public BankAccount? SavingsAccount { get; set; }
+    public int? TransferAccountId { get; set; }
+    public BankAccount? TransferAccount { get; set; }
+    public DateOnly Date { get; set; }
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "";
+    public string Description { get; set; } = "";
+    public SavingsActivityType Type { get; set; }
 }
 
 public class CreditCard : Entity

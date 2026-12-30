@@ -125,6 +125,8 @@ a:hover { color: #164c3e; }
 .dashboard-panel .table td { padding: .68rem 0; color: #60766a; border-color: #eef2ee; }
 .dashboard-panel .table td.amount { padding-left: 8px; color: #344c40; font-weight: 700; }
 .dashboard-panel .table tr:last-child td { border-bottom: 0; }
+.monthly-overview h3 { color: #526a5c; }
+.monthly-overview .monthly-total td { color: #234a39; font-weight: 750; border-top: 2px solid #dce9df; }
 .empty-note { margin: 14px 0 0; color: #667c6e; font-size: .82rem; line-height: 1.6; }
 .chart-panel { min-width: 0; }
 .detail-link { display: inline-flex; gap: 7px; align-items: center; font-size: .8rem; font-weight: 700; }
@@ -164,6 +166,10 @@ a:hover { color: #164c3e; }
 .money-input { position: relative; }
 .money-display { position: absolute; inset: 1px 2rem 1px 1px; display: flex; align-items: center; padding: .375rem .75rem; overflow: hidden; background: #fff; color: #263d32; pointer-events: none; white-space: nowrap; }
 .money-display[hidden] { display: none; }
+.import-form, .import-guide { padding: 26px; background: #fff; border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow); }
+.import-form p, .import-guide p { color: #526a5c; font-size: .88rem; line-height: 1.6; }
+.import-text, .import-guide pre { font-family: Consolas, monospace; font-size: .8rem; }
+.import-guide pre { padding: 14px; color: #234a39; background: #f0f6f0; border-radius: 9px; overflow-x: auto; }
 
 .is-guest .app-workspace { display: grid; align-items: start; }
 .is-guest .app-main { width: 100%; padding-top: 100px; }

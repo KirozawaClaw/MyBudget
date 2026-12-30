@@ -25,7 +25,16 @@ public record Summary(
     public decimal SpentPlusUnpaid => SpentThisMonth + UnpaidPlanned;
     public decimal IncomeMinusSpent => IncomeThisMonth - SpentThisMonth;
     public decimal IncomeMinusProjected => IncomeThisMonth - SpentPlusUnpaid;
+    public decimal PendingThisMonth => IncomeThisMonth - ReceivedThisMonth;
+    public decimal ReceivedMinusSpent => ReceivedThisMonth - SpentThisMonth;
 }
+
+public record SavingsMonth(DateOnly Month, decimal Deposits, decimal Withdrawals, decimal Dividends)
+{
+    public decimal NetAdded => Deposits - Withdrawals + Dividends;
+}
+
+public record SavingsReport(string Currency, decimal Balance, List<SavingsMonth> Months);
 
 public record CategoryComparison(int CategoryId, string Category, decimal Planned, decimal Actual)
 {
@@ -36,6 +45,26 @@ public record MonthlySeries(string Category, decimal[] Amounts);
 
 public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
 {
+    public async Task<SavingsReport> Savings(DateOnly lastMonth, int months)
+    {
+        var rates = await Rates();
+        lastMonth = Billing.FirstOfMonth(lastMonth);
+        var first = lastMonth.AddMonths(1 - months);
+        var to = lastMonth.AddMonths(1);
+        var accounts = await db.BankAccounts.AsNoTracking().Where(a => a.Type == AccountType.Savings).ToListAsync();
+        var activities = await db.SavingsActivities.AsNoTracking().Where(a => a.Date >= first && a.Date < to).ToListAsync();
+        var monthly = Enumerable.Range(0, months).Select(index =>
+        {
+            var month = first.AddMonths(index);
+            var rows = activities.Where(a => Billing.FirstOfMonth(a.Date) == month).ToList();
+            decimal Total(SavingsActivityType type) =>
+                rows.Where(a => a.Type == type).Sum(a => rates.ToBase(a.Amount, a.Currency));
+            return new SavingsMonth(month, Total(SavingsActivityType.Deposit),
+                Total(SavingsActivityType.Withdrawal), Total(SavingsActivityType.Dividend));
+        }).ToList();
+        return new SavingsReport(rates.Base, accounts.Sum(a => rates.ToBase(a.Balance, a.Currency)), monthly);
+    }
+
     public async Task<RateTable> Rates()
     {
         var user = await db.Users.AsNoTracking().SingleAsync(u => u.Id == currentUser.Id);

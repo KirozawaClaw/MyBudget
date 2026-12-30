@@ -47,8 +47,36 @@
     }
 </div>
 
+<section class="dashboard-panel monthly-overview mb-4">
+    <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar" /></svg></span><h2>@L["This month"] · @Fmt.Month(Model.Months.Last())</h2></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h3 class="h6">@L["Recorded so far"]</h3>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>@L["Income received"]</td><td class="amount">@Fmt.Money(s.ReceivedThisMonth, s.Currency)</td></tr>
+                    <tr><td>@L["Expenses recorded"]</td><td class="amount">@Fmt.Money(s.SpentThisMonth, s.Currency)</td></tr>
+                    <tr class="monthly-total"><td>@L["Received minus expenses"]</td><td class="amount @(s.ReceivedMinusSpent < 0 ? "text-danger" : "")">@Fmt.Money(s.ReceivedMinusSpent, s.Currency)</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="col-lg-6">
+            <h3 class="h6">@L["Month-end forecast"]</h3>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>@L["Income still pending"]</td><td class="amount">@Fmt.Money(s.PendingThisMonth, s.Currency)</td></tr>
+                    <tr><td>@L["Planned expenses still remaining"]</td><td class="amount">@Fmt.Money(s.UnpaidPlanned, s.Currency)</td></tr>
+                    <tr class="monthly-total"><td>@L["Forecast surplus / shortfall"]</td><td class="amount @(s.IncomeMinusProjected < 0 ? "text-danger" : "")">@Fmt.Money(s.IncomeMinusProjected, s.Currency)</td></tr>
+                </tbody>
+            </table>
+            <p class="empty-note">@L["Forecast = received + pending income - recorded expenses - remaining planned expenses."]</p>
+        </div>
+    </div>
+    <p class="empty-note">@L["Monthly activity, not your bank balance. Card purchases count when recorded. Savings transfers and dividends are shown separately."]</p>
+</section>
+
 <div class="row g-3 dashboard-details">
-    <div class="col-lg-4">
+    <div class="col-lg-6">
       <section class="dashboard-panel">
         <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-grid" /></svg></span><h2>@L["Breakdown"]</h2></div>
         <table class="table table-sm">
@@ -62,22 +90,7 @@
         </table>
       </section>
     </div>
-    <div class="col-lg-4">
-      <section class="dashboard-panel">
-        <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar" /></svg></span><h2>@L["This month"]</h2></div>
-        <table class="table table-sm">
-            <tbody>
-                <tr><td>@L["Current expenses"]</td><td class="amount">@Fmt.Money(s.SpentThisMonth, s.Currency)</td></tr>
-                <tr><td>@L["Spent + unpaid planned"]</td><td class="amount">@Fmt.Money(s.SpentPlusUnpaid, s.Currency)</td></tr>
-                <tr><td>@L["Expected income"]</td><td class="amount">@Fmt.Money(s.IncomeThisMonth, s.Currency)</td></tr>
-                <tr><td>@L["Of which received"]</td><td class="amount">@Fmt.Money(s.ReceivedThisMonth, s.Currency)</td></tr>
-                <tr><td>@L["Expected income - current expenses"]</td><td class="amount @(s.IncomeMinusSpent < 0 ? "text-danger" : "")">@Fmt.Money(s.IncomeMinusSpent, s.Currency)</td></tr>
-                <tr><td>@L["Expected income - spent and planned"]</td><td class="amount @(s.IncomeMinusProjected < 0 ? "text-danger" : "")">@Fmt.Money(s.IncomeMinusProjected, s.Currency)</td></tr>
-            </tbody>
-        </table>
-      </section>
-    </div>
-    <div class="col-lg-4">
+    <div class="col-lg-6">
       <section class="dashboard-panel">
         <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-arrow-up" /></svg></span><h2>@L["Credit cards"]</h2></div>
         <table class="table table-sm">
@@ -97,6 +110,29 @@
             <p class="empty-note">@L["No credit cards yet."] <a asp-page="/Cards/Edit">@L["Add card"]</a></p>
         }
       </section>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-4">
+        <section class="dashboard-panel">
+            <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-invest" /></svg></span><h2>@L["Savings"]</h2></div>
+            <p class="empty-note">@L["Current savings balance"]</p>
+            <div class="metric-value">@Fmt.Money(Model.Savings.Balance, s.Currency)</div>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>@L["Net added this month"]</td><td class="amount">@Fmt.Money(Model.Savings.Months.Last().NetAdded, s.Currency)</td></tr>
+                    <tr><td>@L["Dividends / interest this month"]</td><td class="amount">@Fmt.Money(Model.Savings.Months.Last().Dividends, s.Currency)</td></tr>
+                </tbody>
+            </table>
+            <p class="empty-note">@L["Savings activity is separate from ordinary income and expenses."]</p>
+            <a class="detail-link mt-3" asp-page="/Savings/Index">@L["Manage savings"] <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
+    <div class="col-lg-8">
+        <section class="dashboard-panel chart-panel">
+            <partial name="_SavingsChart" model="Model.Savings" />
+        </section>
     </div>
 </div>
 

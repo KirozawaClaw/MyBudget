@@ -22,6 +22,29 @@ cd publish
 dotnet BudgetPlan.Web.dll --urls http://0.0.0.0:5000
 ```
 
+### Docker Compose
+
+Install Docker with the Compose plugin, then from the repository root run:
+
+```powershell
+$env:Admin__Email = "admin@example.com"
+$env:Admin__Password = "use-a-long-unique-secret"
+docker compose -f docker-composer.yml up --build -d
+```
+
+Open http://localhost:5000. The port is bound to the host's loopback interface by default. After the first
+successful startup, remove the bootstrap variables and recreate the container so they are not retained there:
+
+```powershell
+Remove-Item Env:\Admin__Email, Env:\Admin__Password
+docker compose -f docker-composer.yml up -d
+```
+
+The named `budgetplan-data` volume contains the SQLite database **and** sign-in keys. It survives container
+recreation. Stop the application and back up the entire volume using your Docker host's volume backup procedure;
+keep the backup private. Do not remove the volume if you want to keep your data. Use environment variables for
+secrets rather than placing them in files copied into the image.
+
 ## Configuration
 
 Set in `appsettings.json` or as environment variables.
@@ -66,6 +89,46 @@ cannot be removed. Deleting a user permanently deletes all of that user's budget
 3. **Planned:** enter the month's expected expenses (they can be copied from the previous month).
 4. Record expenses and incomes.
 
+### Import transactions
+
+Choose **Import** on the expenses or incomes page. Upload a UTF-8 CSV file or paste CSV text or tab-separated
+spreadsheet cells, including the header row. Choose one source, not both. A batch can contain up to 1,000
+transactions and 1 MB; all rows must pass validation before anything is saved. Standard CSV quoted fields are
+supported, including commas and newlines in descriptions.
+
+Expenses (the last two columns may be omitted):
+
+```csv
+Date,Amount,Currency,Description,Category,PaymentMethod,BankAccount,CreditCard
+2026-02-14,35.50,USD,Groceries,Groceries,Cash,,
+2026-02-15,75.00,USD,Fuel,Gasoline,CreditCard,,Visa
+```
+
+Incomes (`BankAccount` may be omitted):
+
+```csv
+Date,Amount,Currency,Description,Type,Received,BankAccount
+2026-02-14,1500.00,USD,Salary,Salary,true,Checking
+2026-02-20,80.00,USD,Sale,Sale,false,
+```
+
+Headers are case-insensitive and may be reordered; unknown or repeated headers are rejected. Dates use
+`YYYY-MM-DD` (1900–2199), and amounts must be positive, no greater than 999999999999, with at most two
+decimal places and a dot as the decimal separator. Use a configured currency code. Descriptions must have
+1–200 characters. Category, bank account and card names must match a unique item belonging to your user;
+names are case-insensitive, and English and Spanish default category names are interchangeable. Linked
+accounts and cards must use the transaction currency.
+
+- `PaymentMethod`: `Cash`, `DebitCard`, `CreditCard`, `BankTransfer`, or `Other`. A credit-card expense
+  requires its `CreditCard` name. A `BankAccount` is optional and only allowed for debit card or bank transfer.
+- `Type`: `Salary`, `Freelance`, `Sale`, `InvestmentReturn`, `Gift`, or `Other`. `Received` must be `true`
+  or `false`. A linked account's balance is updated only for received income.
+
+Before saving, the importer warns about matching transactions already in your data or repeated within the
+batch. Confirm explicitly to import the whole batch anyway; no rows are silently skipped. Matching compares
+date, amount, currency, description and all other template fields. Expense shares are not compared, so an
+ordinary import may be flagged as a possible match for a shared expense.
+
 ## How the figures work
 
 **Card billing.** A card has a billing start day and a payment day. A charge is due on the first payment day after
@@ -83,8 +146,30 @@ of the month without cards):
 **Balances.** Expenses paid from an account, received income, card payments and repayments update the account
 balance automatically.
 
+**Savings.** Open **Savings** to record deposits, withdrawals and actual dividends/interest against a bank account
+whose type is Savings. A deposit can transfer money from a checking account, and a withdrawal can transfer it
+back; both accounts must use the same currency. Leave the transfer account empty for an external deposit or
+withdrawal. Dividends are credited directly to savings and must not have a transfer account. These movements
+update balances but do not create ordinary income or expenses. Do not also record the same dividend as income.
+Editing or deleting an activity reverses its old balance changes.
+
+The dashboard shows your current savings balance and six months of deposits, withdrawals and dividends.
+The Savings page lets you select a month and review or edit its activities. Net added is deposits minus
+withdrawals plus dividends. Monthly figures include only explicitly recorded savings activity, not starting
+balances, manual balance adjustments or transactions entered in other sections; historical balances are not
+inferred. Exclude a savings account from **Count towards available money** if it should not be spendable.
+Accounts with savings activity cannot be deleted or have their currency/type changed until that activity is removed.
+
+**This month.** The dashboard separates income already received from income still pending. The recorded result
+is received income minus that month's expenses. The month-end forecast adds pending income and subtracts
+remaining planned expenses (only the unspent portion of each category's plan). These are monthly activity totals,
+not bank balances; card purchases count in their purchase month. Savings transfers and dividends stay separate.
+
 **Shared payments.** Only your own part counts as your expense. The full amount is charged to the card or account,
 and repayments are added back to the account you choose.
+The **Lending** section charts paid and outstanding amounts by person, and compares the total lent
+(the sum of everyone else's shares) with the sum of their payments received.
+Both charts use your main currency at current exchange rates and exclude your own portion of shared payments.
 
 **Investments.** An institution's balance is the money *not* placed in plans or stocks. Plans earn simple or monthly
 compound interest until the end of their term. The history chart gets one point on each day you open the page.
@@ -92,7 +177,7 @@ compound interest until the end of their term. The history chart gets one point 
 **Currencies.** Totals, including past months, are converted with the current exchange rates.
 Money fields show grouped values and the selected currency when not being edited; enter decimals with a dot.
 Default category names are displayed in the selected language. Custom names remain as entered, except names
-that exactly match a default category name.
+that match a default category name ignoring case.
 
 ## Development
 

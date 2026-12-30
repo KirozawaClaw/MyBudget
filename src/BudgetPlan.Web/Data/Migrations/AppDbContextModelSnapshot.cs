@@ -557,6 +557,50 @@ namespace BudgetPlan.Web.Data.Migrations
                     b.ToTable("Repayments");
                 });
 
+            modelBuilder.Entity("BudgetPlan.Web.Models.SavingsActivity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SavingsAccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("TransferAccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SavingsAccountId");
+
+                    b.HasIndex("TransferAccountId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SavingsActivities");
+                });
+
             modelBuilder.Entity("BudgetPlan.Web.Models.StockHolding", b =>
                 {
                     b.Property<int>("Id")
@@ -957,6 +1001,30 @@ namespace BudgetPlan.Web.Data.Migrations
                     b.Navigation("BankAccount");
 
                     b.Navigation("LoanShare");
+                });
+
+            modelBuilder.Entity("BudgetPlan.Web.Models.SavingsActivity", b =>
+                {
+                    b.HasOne("BudgetPlan.Web.Models.BankAccount", "SavingsAccount")
+                        .WithMany()
+                        .HasForeignKey("SavingsAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BudgetPlan.Web.Models.BankAccount", "TransferAccount")
+                        .WithMany()
+                        .HasForeignKey("TransferAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("BudgetPlan.Web.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("SavingsAccount");
+
+                    b.Navigation("TransferAccount");
                 });
 
             modelBuilder.Entity("BudgetPlan.Web.Models.StockHolding", b =>

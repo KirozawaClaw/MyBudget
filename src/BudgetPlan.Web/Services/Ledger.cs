@@ -19,6 +19,18 @@ public class Ledger(AppDbContext db)
 
     public Task Post(Repayment r, int sign) => Move(r.BankAccountId, sign * r.Amount);
 
+    public async Task Post(SavingsActivity activity, int sign)
+    {
+        var delta = sign * (activity.Type == SavingsActivityType.Withdrawal ? -activity.Amount : activity.Amount);
+        var savings = await db.BankAccounts.SingleAsync(a => a.Id == activity.SavingsAccountId);
+        savings.Balance += delta;
+        if (activity.TransferAccountId is int accountId)
+        {
+            var transfer = await db.BankAccounts.SingleAsync(a => a.Id == accountId);
+            transfer.Balance -= delta;
+        }
+    }
+
     private async Task Move(int? accountId, decimal delta)
     {
         if (accountId is null) return;

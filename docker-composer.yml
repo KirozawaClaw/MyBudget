@@ -1,0 +1,15 @@
+services:
+  budgetplan:
+    build: .
+    ports:
+      - "127.0.0.1:5000:8080"
+    environment:
+      Admin__Email: ${Admin__Email:-}
+      Admin__Password: ${Admin__Password:-}
+      StockPrices__ApiKey: ${StockPrices__ApiKey:-}
+    volumes:
+      - budgetplan-data:/data
+    restart: unless-stopped
+
+volumes:
+  budgetplan-data:

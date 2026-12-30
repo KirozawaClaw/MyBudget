@@ -21,6 +21,11 @@ public class IndexModel(AppDbContext db) : AppPageModel(db)
     {
         var account = await Db.BankAccounts.SingleOrDefaultAsync(a => a.Id == id);
         if (account is null) return NotFound();
+        if (await Db.SavingsActivities.AnyAsync(a => a.SavingsAccountId == id || a.TransferAccountId == id))
+        {
+            ErrorMessage = L["Delete the related savings activity before deleting this account."];
+            return RedirectToPage();
+        }
         Db.BankAccounts.Remove(account);
         await Db.SaveChangesAsync();
         return RedirectToPage();

@@ -1,0 +1,14 @@
+.git
+.vs
+.vscode
+**/bin
+**/obj
+**/App_Data
+**/TestResults
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.env
+.env.*
+publish
+tests

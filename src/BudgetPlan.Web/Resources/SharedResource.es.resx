@@ -288,4 +288,92 @@
   <data name="A clearer view of your money, all in one place." xml:space="preserve"><value>Una visión más clara de tu dinero, todo en un solo lugar.</value></data>
   <data name="YOUR SPENDING PICTURE" xml:space="preserve"><value>UNA MIRADA A TUS GASTOS</value></data>
   <data name="No credit cards yet." xml:space="preserve"><value>Aún no hay tarjetas de crédito.</value></data>
+  <data name="Import expenses" xml:space="preserve"><value>Importar gastos</value></data>
+  <data name="Import incomes" xml:space="preserve"><value>Importar ingresos</value></data>
+  <data name="Choose a UTF-8 CSV file or paste rows copied from a spreadsheet." xml:space="preserve"><value>Seleccione un archivo CSV UTF-8 o pegue filas copiadas de una hoja de cálculo.</value></data>
+  <data name="CSV file" xml:space="preserve"><value>Archivo CSV</value></data>
+  <data name="Or paste CSV or spreadsheet data" xml:space="preserve"><value>O pegue datos CSV o de una hoja de cálculo</value></data>
+  <data name="Import possible duplicates anyway" xml:space="preserve"><value>Importar de todos modos los posibles duplicados</value></data>
+  <data name="Import transactions" xml:space="preserve"><value>Importar movimientos</value></data>
+  <data name="Template and instructions" xml:space="preserve"><value>Plantilla e instrucciones</value></data>
+  <data name="Include the headers shown below. Separate CSV fields with commas, or paste tab-separated spreadsheet cells." xml:space="preserve"><value>Incluya los encabezados que se muestran abajo. Separe los campos CSV con comas o pegue celdas de hoja de cálculo separadas por tabuladores.</value></data>
+  <data name="PaymentMethod: Cash, DebitCard, CreditCard, BankTransfer, or Other." xml:space="preserve"><value>PaymentMethod: Cash (efectivo), DebitCard (débito), CreditCard (crédito), BankTransfer (transferencia) u Other (otro).</value></data>
+  <data name="CreditCard is required for credit-card expenses. BankAccount is optional for debit-card and bank-transfer expenses." xml:space="preserve"><value>CreditCard es obligatorio para gastos con tarjeta de crédito. BankAccount es opcional para pagos con débito o transferencia.</value></data>
+  <data name="Type: Salary, Freelance, Sale, InvestmentReturn, Gift, or Other." xml:space="preserve"><value>Type: Salary (salario), Freelance (independiente), Sale (venta), InvestmentReturn (rendimiento), Gift (regalo) u Other (otro).</value></data>
+  <data name="Received must be true or false. BankAccount is optional." xml:space="preserve"><value>Received debe ser true (recibido) o false (pendiente). BankAccount es opcional.</value></data>
+  <data name="Use YYYY-MM-DD dates, positive amounts with a decimal point, and your existing category, account, and card names." xml:space="preserve"><value>Use fechas AAAA-MM-DD, montos positivos con punto decimal y los nombres de sus categorías, cuentas y tarjetas existentes.</value></data>
+  <data name="A batch is saved only if every row is valid. Re-importing can create duplicates." xml:space="preserve"><value>El lote se guarda solo si todas las filas son válidas. Importar de nuevo puede crear duplicados.</value></data>
+  <data name="Choose a CSV file or paste data, but not both." xml:space="preserve"><value>Seleccione un archivo CSV o pegue datos, pero no ambos.</value></data>
+  <data name="The import must be no larger than 1 MB." xml:space="preserve"><value>La importación no debe superar 1 MB.</value></data>
+  <data name="The CSV file must be UTF-8 encoded." xml:space="preserve"><value>El archivo CSV debe estar codificado en UTF-8.</value></data>
+  <data name="The import is empty." xml:space="preserve"><value>La importación está vacía.</value></data>
+  <data name="The CSV headers do not match the template." xml:space="preserve"><value>Los encabezados CSV no coinciden con la plantilla.</value></data>
+  <data name="Row {0}: the number of fields does not match the headers." xml:space="preserve"><value>Fila {0}: el número de campos no coincide con los encabezados.</value></data>
+  <data name="An import can contain at most 1,000 transactions." xml:space="preserve"><value>Una importación puede contener como máximo 1.000 movimientos.</value></data>
+  <data name="Row {0}: the CSV contains malformed quoted fields." xml:space="preserve"><value>Fila {0}: el CSV contiene campos entre comillas mal formados.</value></data>
+  <data name="The import contains no transactions." xml:space="preserve"><value>La importación no contiene movimientos.</value></data>
+  <data name="Row {0}: enter a date in YYYY-MM-DD format between 1900 and 2199." xml:space="preserve"><value>Fila {0}: ingrese una fecha en formato AAAA-MM-DD entre 1900 y 2199.</value></data>
+  <data name="Row {0}: amount must be positive, with at most two decimal places." xml:space="preserve"><value>Fila {0}: el monto debe ser positivo, con un máximo de dos decimales.</value></data>
+  <data name="Row {0}: select a configured currency." xml:space="preserve"><value>Fila {0}: seleccione una moneda configurada.</value></data>
+  <data name="Row {0}: description must contain 1 to 200 characters." xml:space="preserve"><value>Fila {0}: la descripción debe contener entre 1 y 200 caracteres.</value></data>
+  <data name="Row {0}: bank account must be unique and use the transaction currency." xml:space="preserve"><value>Fila {0}: la cuenta bancaria debe ser única y usar la moneda del movimiento.</value></data>
+  <data name="Row {0}: category must match one of your unique categories." xml:space="preserve"><value>Fila {0}: la categoría debe coincidir con una de sus categorías únicas.</value></data>
+  <data name="Row {0}: select a valid payment method from the template." xml:space="preserve"><value>Fila {0}: seleccione un método de pago válido de la plantilla.</value></data>
+  <data name="Row {0}: credit card must be unique, match the currency, and be used only for credit-card expenses." xml:space="preserve"><value>Fila {0}: la tarjeta de crédito debe ser única, coincidir con la moneda y usarse solo para gastos con tarjeta de crédito.</value></data>
+  <data name="Row {0}: a bank account is only allowed for debit-card or bank-transfer expenses." xml:space="preserve"><value>Fila {0}: solo se permite una cuenta bancaria para gastos con débito o transferencia.</value></data>
+  <data name="Row {0}: select a valid income type from the template." xml:space="preserve"><value>Fila {0}: seleccione un tipo de ingreso válido de la plantilla.</value></data>
+  <data name="Row {0}: Received must be true or false." xml:space="preserve"><value>Fila {0}: Received debe ser true o false.</value></data>
+  <data name="{0} possible duplicate transaction(s) found. Confirm below to import them anyway." xml:space="preserve"><value>Se encontraron {0} posibles movimientos duplicados. Confirme abajo para importarlos de todos modos.</value></data>
+  <data name="Imported {0} transaction(s)." xml:space="preserve"><value>Se importaron {0} movimientos.</value></data>
+  <data name="Savings activity" xml:space="preserve"><value>Movimiento de ahorro</value></data>
+  <data name="Savings account" xml:space="preserve"><value>Cuenta de ahorro</value></data>
+  <data name="Transfer account" xml:space="preserve"><value>Cuenta de transferencia</value></data>
+  <data name="Deposit" xml:space="preserve"><value>Depósito</value></data>
+  <data name="Withdrawal" xml:space="preserve"><value>Retiro</value></data>
+  <data name="Dividend" xml:space="preserve"><value>Dividendo / interés</value></data>
+  <data name="Select a valid savings activity type." xml:space="preserve"><value>Seleccione un tipo de movimiento de ahorro válido.</value></data>
+  <data name="Select a valid savings account." xml:space="preserve"><value>Seleccione una cuenta de ahorro válida.</value></data>
+  <data name="Savings activity must be dated between 1900 and today." xml:space="preserve"><value>La fecha del movimiento de ahorro debe estar entre 1900 y hoy.</value></data>
+  <data name="Enter an amount with at most two decimal places." xml:space="preserve"><value>Ingrese un monto con un máximo de dos decimales.</value></data>
+  <data name="Select a checking account in the same currency as the savings account." xml:space="preserve"><value>Seleccione una cuenta corriente en la misma moneda que la cuenta de ahorro.</value></data>
+  <data name="Dividends are credited directly to savings and cannot have a transfer account." xml:space="preserve"><value>Los dividendos se abonan directamente al ahorro y no pueden tener una cuenta de transferencia.</value></data>
+  <data name="The account type cannot be changed while it has savings activity." xml:space="preserve"><value>No se puede cambiar el tipo de cuenta mientras tenga movimientos de ahorro.</value></data>
+  <data name="Delete the related savings activity before deleting this account." xml:space="preserve"><value>Elimine los movimientos de ahorro relacionados antes de eliminar esta cuenta.</value></data>
+  <data name="Deposits and withdrawals move savings; dividends add to savings without creating income." xml:space="preserve"><value>Los depósitos y retiros mueven el ahorro; los dividendos aumentan el ahorro sin crear ingresos.</value></data>
+  <data name="Add a savings bank account" xml:space="preserve"><value>Agregar una cuenta bancaria de ahorro</value></data>
+  <data name="The amount uses the savings account currency." xml:space="preserve"><value>El monto usa la moneda de la cuenta de ahorro.</value></data>
+  <data name="External deposit or withdrawal / no transfer" xml:space="preserve"><value>Depósito o retiro externo / sin transferencia</value></data>
+  <data name="For deposits, money leaves this account. For withdrawals, money enters it. Leave empty for dividends." xml:space="preserve"><value>En los depósitos, el dinero sale de esta cuenta. En los retiros, entra. Déjela vacía para dividendos.</value></data>
+  <data name="Track money set aside and dividends separately from income." xml:space="preserve"><value>Registre el dinero ahorrado y los dividendos por separado de los ingresos.</value></data>
+  <data name="Add savings activity" xml:space="preserve"><value>Agregar movimiento de ahorro</value></data>
+  <data name="Current savings balance" xml:space="preserve"><value>Saldo actual de ahorros</value></data>
+  <data name="All savings accounts, including those excluded from available money." xml:space="preserve"><value>Todas las cuentas de ahorro, incluidas las que no cuentan como dinero disponible.</value></data>
+  <data name="Deposits" xml:space="preserve"><value>Depósitos</value></data>
+  <data name="Withdrawals" xml:space="preserve"><value>Retiros</value></data>
+  <data name="Dividends / interest" xml:space="preserve"><value>Dividendos / intereses</value></data>
+  <data name="Net added to savings" xml:space="preserve"><value>Aumento neto del ahorro</value></data>
+  <data name="Net added = deposits - withdrawals + dividends. Only recorded savings activity is included." xml:space="preserve"><value>Aumento neto = depósitos - retiros + dividendos. Solo incluye los movimientos de ahorro registrados.</value></data>
+  <data name="No savings activity recorded for this month." xml:space="preserve"><value>No hay movimientos de ahorro registrados para este mes.</value></data>
+  <data name="Savings by month" xml:space="preserve"><value>Ahorros por mes</value></data>
+  <data name="Recorded so far" xml:space="preserve"><value>Registrado hasta ahora</value></data>
+  <data name="Income received" xml:space="preserve"><value>Ingresos recibidos</value></data>
+  <data name="Expenses recorded" xml:space="preserve"><value>Gastos registrados</value></data>
+  <data name="Received minus expenses" xml:space="preserve"><value>Ingresos recibidos menos gastos</value></data>
+  <data name="Month-end forecast" xml:space="preserve"><value>Proyección al cierre del mes</value></data>
+  <data name="Income still pending" xml:space="preserve"><value>Ingresos pendientes de recibir</value></data>
+  <data name="Planned expenses still remaining" xml:space="preserve"><value>Gastos planificados restantes</value></data>
+  <data name="Forecast surplus / shortfall" xml:space="preserve"><value>Superávit / déficit proyectado</value></data>
+  <data name="Forecast = received + pending income - recorded expenses - remaining planned expenses." xml:space="preserve"><value>Proyección = ingresos recibidos + pendientes - gastos registrados - gastos planificados restantes.</value></data>
+  <data name="Monthly activity, not your bank balance. Card purchases count when recorded. Savings transfers and dividends are shown separately." xml:space="preserve"><value>Actividad mensual, no su saldo bancario. Las compras con tarjeta cuentan al registrarse. Las transferencias de ahorro y los dividendos se muestran por separado.</value></data>
+  <data name="Net added this month" xml:space="preserve"><value>Aumento neto este mes</value></data>
+  <data name="Dividends / interest this month" xml:space="preserve"><value>Dividendos / intereses este mes</value></data>
+  <data name="Savings activity is separate from ordinary income and expenses." xml:space="preserve"><value>Los movimientos de ahorro son independientes de los ingresos y gastos habituales.</value></data>
+  <data name="Manage savings" xml:space="preserve"><value>Administrar ahorros</value></data>
+  <data name="Lending by person" xml:space="preserve"><value>Préstamos por persona</value></data>
+  <data name="Repayment progress" xml:space="preserve"><value>Progreso de los pagos</value></data>
+  <data name="Charts show only money owed by other people, converted to your main currency." xml:space="preserve"><value>Los gráficos muestran solo el dinero que deben otras personas, convertido a su moneda principal.</value></data>
+  <data name="Split a payment to see your lending report." xml:space="preserve"><value>Divida un pago para ver su reporte de préstamos.</value></data>
+  <data name="Total lent vs. repayments" xml:space="preserve"><value>Total prestado vs. pagos recibidos</value></data>
+  <data name="Total lent" xml:space="preserve"><value>Total prestado</value></data>
+  <data name="Payments received" xml:space="preserve"><value>Pagos recibidos</value></data>
 </root>

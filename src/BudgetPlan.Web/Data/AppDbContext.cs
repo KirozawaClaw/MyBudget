@@ -23,6 +23,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
     public DbSet<Bank> Banks => Set<Bank>();
     public DbSet<BankAccount> BankAccounts => Set<BankAccount>();
+    public DbSet<SavingsActivity> SavingsActivities => Set<SavingsActivity>();
     public DbSet<CreditCard> CreditCards => Set<CreditCard>();
     public DbSet<CardPayment> CardPayments => Set<CardPayment>();
     public DbSet<Category> Categories => Set<Category>();
@@ -43,6 +44,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
 
         Owned<Bank>(b);
         Owned<BankAccount>(b);
+        Owned<SavingsActivity>(b);
         Owned<CreditCard>(b);
         Owned<CardPayment>(b);
         Owned<Category>(b);
@@ -58,6 +60,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         Owned<InvestmentSnapshot>(b);
 
         b.Entity<BankAccount>().HasOne(x => x.Bank).WithMany().OnDelete(DeleteBehavior.Restrict);
+        b.Entity<SavingsActivity>().HasOne(x => x.SavingsAccount).WithMany().OnDelete(DeleteBehavior.Restrict);
+        b.Entity<SavingsActivity>().HasOne(x => x.TransferAccount).WithMany().OnDelete(DeleteBehavior.Restrict);
         b.Entity<CreditCard>().HasOne(x => x.Bank).WithMany().OnDelete(DeleteBehavior.Restrict);
         b.Entity<Expense>().HasOne(x => x.Category).WithMany().OnDelete(DeleteBehavior.Restrict);
         b.Entity<PlannedExpense>().HasOne(x => x.Category).WithMany().OnDelete(DeleteBehavior.Restrict);

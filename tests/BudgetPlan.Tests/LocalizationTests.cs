@@ -19,7 +19,7 @@ public class LocalizationTests
                 && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
                 && !f.Contains("Migrations"))
             .SelectMany(f => literal.Matches(File.ReadAllText(f)).Select(m => m.Groups[1].Value))
-            .Concat(new[] { typeof(AccountType), typeof(PaymentMethod), typeof(IncomeType), typeof(Compounding), typeof(PriceSource) }
+            .Concat(new[] { typeof(AccountType), typeof(SavingsActivityType), typeof(PaymentMethod), typeof(IncomeType), typeof(Compounding), typeof(PriceSource) }
                 .SelectMany(Enum.GetNames))
             .ToHashSet();
 

@@ -1,0 +1,77 @@
+@page
+@model BudgetPlan.Web.Pages.Savings.IndexModel
+@{
+    ViewData["Title"] = L["Savings"];
+    var current = Model.Report.Months.Last();
+}
+
+<div class="dashboard-heading">
+    <div>
+        <h1>@L["Savings"]</h1>
+        <p class="page-subtitle">@L["Track money set aside and dividends separately from income."]</p>
+    </div>
+    <a asp-page="Edit" class="btn btn-primary">@L["Add savings activity"]</a>
+</div>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3">
+        <label class="form-label" for="month">@L["Month"]</label>
+        <input type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" class="form-control" />
+    </div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+</form>
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <section class="dashboard-panel">
+            <h2 class="h5">@L["Current savings balance"]</h2>
+            <div class="metric-value">@Fmt.Money(Model.Report.Balance, Model.Report.Currency)</div>
+            <p class="empty-note">@L["All savings accounts, including those excluded from available money."]</p>
+            <h2 class="h5 mt-4">@Fmt.Month(Model.SelectedMonth)</h2>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>@L["Deposits"]</td><td class="amount">@Fmt.Money(current.Deposits, Model.Report.Currency)</td></tr>
+                    <tr><td>@L["Withdrawals"]</td><td class="amount">@Fmt.Money(current.Withdrawals, Model.Report.Currency)</td></tr>
+                    <tr><td>@L["Dividends / interest"]</td><td class="amount">@Fmt.Money(current.Dividends, Model.Report.Currency)</td></tr>
+                    <tr><td>@L["Net added to savings"]</td><td class="amount">@Fmt.Money(current.NetAdded, Model.Report.Currency)</td></tr>
+                </tbody>
+            </table>
+            <p class="empty-note">@L["Net added = deposits - withdrawals + dividends. Only recorded savings activity is included."]</p>
+        </section>
+    </div>
+    <div class="col-lg-7">
+        <section class="dashboard-panel chart-panel">
+            <partial name="_SavingsChart" model="Model.Report" />
+        </section>
+    </div>
+</div>
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>@L["Date"]</th><th>@L["Savings account"]</th><th>@L["Type"]</th><th>@L["Description"]</th><th>@L["Transfer account"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var a in Model.Items)
+            {
+                <tr>
+                    <td>@Fmt.Date(a.Date)</td>
+                    <td>@a.SavingsAccount?.Name</td>
+                    <td>@L[a.Type.ToString()]</td>
+                    <td>@a.Description</td>
+                    <td>@(a.TransferAccount?.Name ?? L["None"].Value)</td>
+                    <td class="amount">@Fmt.Money(a.Amount, a.Currency)</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-page="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@a.Id" asp-route-Month="@Model.SelectedMonth.ToString("yyyy-MM")" class="d-inline" data-confirm="@L["Delete this record?"]">
+                            <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (Model.Items.Count == 0)
+    {
+        <p class="empty-note mb-3">@L["No savings activity recorded for this month."]</p>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}

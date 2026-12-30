@@ -53,6 +53,7 @@
                             </ul>
                             <p class="nav-caption nav-caption-spaced">@L["YOUR FINANCES"]</p>
                             <ul class="navbar-nav">
+                                <li><a class="nav-link @(page.StartsWith("/Savings/") ? "active" : "")" asp-page="/Savings/Index"><svg class="icon" aria-hidden="true"><use href="#icon-invest" /></svg>@L["Savings"]</a></li>
                                 <li><a class="nav-link @(page.StartsWith("/Lending/") ? "active" : "")" asp-page="/Lending/Index"><svg class="icon" aria-hidden="true"><use href="#icon-people" /></svg>@L["Lending"]</a></li>
                                 <li><a class="nav-link @(page.StartsWith("/Investments/") ? "active" : "")" asp-page="/Investments/Index"><svg class="icon" aria-hidden="true"><use href="#icon-invest" /></svg>@L["Investments"]</a></li>
                                 <li class="dropdown">

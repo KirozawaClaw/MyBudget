@@ -1,0 +1,8 @@
+@model SavingsReport
+<partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Savings by month"]} ({Model.Currency})", "bar",
+    Model.Months.Select(m => Fmt.Month(m.Month)).ToArray(),
+    [
+        new(L["Deposits"], Model.Months.Select(m => m.Deposits).ToArray()),
+        new(L["Withdrawals"], Model.Months.Select(m => m.Withdrawals).ToArray()),
+        new(L["Dividends / interest"], Model.Months.Select(m => m.Dividends).ToArray())
+    ])' />

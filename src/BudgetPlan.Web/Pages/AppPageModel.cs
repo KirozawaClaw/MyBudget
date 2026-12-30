@@ -1,4 +1,5 @@
 using BudgetPlan.Web.Data;
+using BudgetPlan.Web.Models;
 using BudgetPlan.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -51,8 +52,9 @@ public abstract class AppPageModel(AppDbContext db) : PageModel
         .Select(i => new CurrencyOption(i.Id, i.Name, i.Currency)).ToList();
 
     /// <summary>Accounts carry their currency so the form can select it automatically.</summary>
-    public async Task<List<CurrencyOption>> AccountOptions() =>
-        (await Db.BankAccounts.Include(a => a.Bank).OrderBy(a => a.Name).ToListAsync())
+    public async Task<List<CurrencyOption>> AccountOptions(AccountType? type = null) =>
+        (await Db.BankAccounts.Include(a => a.Bank).Where(a => type == null || a.Type == type)
+            .OrderBy(a => a.Name).ToListAsync())
         .Select(a => new CurrencyOption(a.Id, $"{a.Name} ({a.Bank!.Name}, {a.Currency})", a.Currency)).ToList();
 
     public async Task<List<CurrencyOption>> CardOptions() =>

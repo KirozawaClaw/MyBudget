@@ -1,4 +1,6 @@
 using System.Net;
+using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using BudgetPlan.Web.Data;
 using BudgetPlan.Web.Models;
@@ -49,6 +51,17 @@ public class AppTests
         var values = fields.Select(f => new KeyValuePair<string, string>(f.Name, f.Value.ToString()!))
             .Append(new("__RequestVerificationToken", token));
         return await client.PostAsync(url, new FormUrlEncodedContent(values));
+    }
+
+    private static async Task<HttpResponseMessage> PostFile(HttpClient client, string kind, string csv)
+    {
+        var html = await client.GetStringAsync($"/Import?kind={kind}");
+        var token = Regex.Match(html, "name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"").Groups[1].Value;
+        using var form = new MultipartFormDataContent();
+        form.Add(new StringContent(token), "__RequestVerificationToken");
+        form.Add(new StringContent(kind), "Kind");
+        form.Add(new ByteArrayContent(Encoding.UTF8.GetBytes(csv)), "CsvFile", "transactions.csv");
+        return await client.PostAsync("/Import", form);
     }
 
     /// <summary>A successful form post redirects; a rejected one shows the form again with status 200.</summary>
@@ -175,6 +188,339 @@ public class AppTests
         // Deleting the split expense also reverses the repayment deposit.
         await Post(client, "/Expenses", $"/Expenses?handler=Delete&id={dinner.Id}");
         Assert.Equal(1049.50m, await Balance());
+    }
+
+    [Fact]
+    public async Task ImportsAreAtomicAndWarnBeforeDuplicates()
+    {
+        using var app = new App();
+        var client = await Register(app, "import@example.com");
+        await Save(client, "/Banks/Edit", ("Input.Name", "Bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Save(client, "/Accounts/Edit", ("Input.Name", "Checking"), ("Input.BankId", bank), ("Input.Type", "Checking"),
+            ("Input.Currency", "USD"), ("Input.Balance", "1000"), ("Input.IncludeInAvailable", "true"));
+        await Save(client, "/Cards/Edit", ("Input.Name", "Visa"), ("Input.BankId", bank), ("Input.Currency", "USD"),
+            ("Input.PeriodStartDay", 15), ("Input.PaymentDay", 1));
+
+        const string expenseCsv = "Date,Amount,Currency,Description,Category,PaymentMethod,BankAccount,CreditCard\n"
+            + "2026-02-14,30.50,USD,\"Lunch, with friends\",Groceries,DebitCard,Checking,\n"
+            + "2026-02-15,75.00,USD,Fuel,Gasoline,CreditCard,,Visa\n";
+        var imported = await Post(client, "/Import?kind=expenses", "/Import",
+            ("Kind", "expenses"), ("CsvText", expenseCsv));
+        Assert.Equal(HttpStatusCode.Redirect, imported.StatusCode);
+        var expenses = await app.Query(db => db.Expenses.IgnoreQueryFilters().OrderBy(e => e.Date).ToListAsync());
+        Assert.Equal(2, expenses.Count);
+        Assert.Equal("Lunch, with friends", expenses[0].Description);
+        Assert.Equal(new DateOnly(2026, 4, 1), expenses[1].DueDate);
+        Assert.Equal(969.50m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+
+        var duplicate = await Post(client, "/Import?kind=expenses", "/Import",
+            ("Kind", "expenses"), ("CsvText", expenseCsv));
+        Assert.Equal(HttpStatusCode.OK, duplicate.StatusCode);
+        Assert.Contains("2 possible duplicate transaction(s)", WebUtility.HtmlDecode(await duplicate.Content.ReadAsStringAsync()));
+        Assert.Equal(2, await app.Query(db => db.Expenses.IgnoreQueryFilters().CountAsync()));
+        var confirmed = await Post(client, "/Import?kind=expenses", "/Import",
+            ("Kind", "expenses"), ("CsvText", expenseCsv), ("ConfirmDuplicates", "true"));
+        Assert.Equal(HttpStatusCode.Redirect, confirmed.StatusCode);
+        Assert.Equal(4, await app.Query(db => db.Expenses.IgnoreQueryFilters().CountAsync()));
+        Assert.Equal(939m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+
+        const string incomeTsv = "Date\tAmount\tCurrency\tDescription\tType\tReceived\tBankAccount\n"
+            + "2026-02-14\t200.00\tUSD\tSalary\tSalary\ttrue\tChecking\n"
+            + "2026-02-15\t50.00\tUSD\tExpected\tSale\tfalse\tChecking";
+        Assert.Equal(HttpStatusCode.Redirect, (await PostFile(client, "incomes", incomeTsv)).StatusCode);
+        Assert.Equal(1139m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+        var fileDuplicate = await PostFile(client, "incomes", incomeTsv);
+        var duplicateHtml = WebUtility.HtmlDecode(await fileDuplicate.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, fileDuplicate.StatusCode);
+        Assert.Contains("2 possible duplicate transaction(s)", duplicateHtml);
+        Assert.Contains("Salary\tSalary\ttrue\tChecking", duplicateHtml);
+        Assert.Contains("name=\"ConfirmDuplicates\"", duplicateHtml);
+        Assert.Equal(2, await app.Query(db => db.Incomes.IgnoreQueryFilters().CountAsync()));
+
+        const string invalidCsv = "Date,Amount,Currency,Description,Type,Received,BankAccount\n"
+            + "2026-02-16,10.00,USD,Valid,Salary,true,Checking\n"
+            + "2026-02-17,20.00,USD,Invalid,Salary,true,Missing";
+        var invalid = await Post(client, "/Import?kind=incomes", "/Import", ("Kind", "incomes"), ("CsvText", invalidCsv));
+        Assert.Equal(HttpStatusCode.OK, invalid.StatusCode);
+        Assert.Contains("Row 3:", WebUtility.HtmlDecode(await invalid.Content.ReadAsStringAsync()));
+        Assert.Equal(2, await app.Query(db => db.Incomes.IgnoreQueryFilters().CountAsync()));
+        Assert.Equal(1139m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+
+        await Post(client, "/Account/Settings", "/Account/Settings?handler=Rate", ("code", "EUR"), ("rate", "1.10"));
+        var wrongCurrency = await Post(client, "/Import?kind=incomes", "/Import", ("Kind", "incomes"),
+            ("CsvText", "Date,Amount,Currency,Description,Type,Received,BankAccount\n2026-02-16,10,EUR,Pay,Salary,true,Checking"));
+        Assert.Equal(HttpStatusCode.OK, wrongCurrency.StatusCode);
+        Assert.Contains("bank account must be unique", WebUtility.HtmlDecode(await wrongCurrency.Content.ReadAsStringAsync()));
+        Assert.Equal(2, await app.Query(db => db.Incomes.IgnoreQueryFilters().CountAsync()));
+    }
+
+    [Fact]
+    public async Task ImportRejectsForeignAccountsAndInvalidAmountsAndDetectsRepeatedRows()
+    {
+        using var app = new App();
+        var owner = await Register(app, "owner@example.com");
+        await Save(owner, "/Banks/Edit", ("Input.Name", "Private bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Save(owner, "/Accounts/Edit", ("Input.Name", "Private account"), ("Input.BankId", bank),
+            ("Input.Type", "Checking"), ("Input.Currency", "USD"), ("Input.Balance", "100"));
+        var other = await Register(app, "other@example.com");
+        const string header = "Date,Amount,Currency,Description,Type,Received,BankAccount\n";
+        var foreign = await Post(other, "/Import?kind=incomes", "/Import", ("Kind", "incomes"),
+            ("CsvText", header + "2026-02-14,10,USD,Pay,Salary,true,Private account"));
+        Assert.Equal(HttpStatusCode.OK, foreign.StatusCode);
+        Assert.Contains("bank account must be unique", WebUtility.HtmlDecode(await foreign.Content.ReadAsStringAsync()));
+        Assert.Empty(await app.Query(db => db.Incomes.IgnoreQueryFilters().ToListAsync()));
+        Assert.Equal(100m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+
+        var precision = await Post(other, "/Import?kind=incomes", "/Import", ("Kind", "incomes"),
+            ("CsvText", header + "2026-02-14,10.000,USD,Pay,Salary,true,"));
+        Assert.Equal(HttpStatusCode.OK, precision.StatusCode);
+        Assert.Contains("at most two decimal places", WebUtility.HtmlDecode(await precision.Content.ReadAsStringAsync()));
+
+        var oversized = await Post(other, "/Import?kind=incomes", "/Import", ("Kind", "incomes"),
+            ("CsvText", new string('x', TransactionCsv.MaxBytes + 1)));
+        Assert.Equal(HttpStatusCode.OK, oversized.StatusCode);
+        Assert.Contains("no larger than 1 MB", WebUtility.HtmlDecode(await oversized.Content.ReadAsStringAsync()));
+
+        const string row = "2026-02-14,10,USD,Pay,Salary,true,\n";
+        var repeated = await Post(other, "/Import?kind=incomes", "/Import", ("Kind", "incomes"),
+            ("CsvText", header + row + row));
+        Assert.Equal(HttpStatusCode.OK, repeated.StatusCode);
+        Assert.Contains("1 possible duplicate transaction(s)", WebUtility.HtmlDecode(await repeated.Content.ReadAsStringAsync()));
+        Assert.Empty(await app.Query(db => db.Incomes.IgnoreQueryFilters().ToListAsync()));
+    }
+
+    [Fact]
+    public void CsvParserRejectsMalformedHeadersQuotesAndExcessRows()
+    {
+        const string header = "Date,Amount,Currency,Description,Type,Received\n";
+        Assert.NotNull(TransactionCsv.Read("Date,Date\n2026-01-01,2026-01-01", false).Error);
+        Assert.NotNull(TransactionCsv.Read(header + "2026-01-01,1,USD,\"Unclosed,Salary,true", false).Error);
+        var row = "2026-01-01,1,USD,Pay,Salary,true\n";
+        Assert.Null(TransactionCsv.Read(header + string.Concat(Enumerable.Repeat(row, 1000)), false).Error);
+        Assert.NotNull(TransactionCsv.Read(header + string.Concat(Enumerable.Repeat(row, 1001)), false).Error);
+    }
+
+    [Fact]
+    public async Task SavingsTransfersDividendsAndMonthlyReportStaySeparateFromIncome()
+    {
+        using var app = new App();
+        var client = await Register(app, "savings@example.com");
+        await Save(client, "/Banks/Edit", ("Input.Name", "Bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Save(client, "/Accounts/Edit", ("Input.Name", "Checking"), ("Input.BankId", bank), ("Input.Type", "Checking"),
+            ("Input.Currency", "USD"), ("Input.Balance", "1000"));
+        await Save(client, "/Accounts/Edit", ("Input.Name", "Savings"), ("Input.BankId", bank), ("Input.Type", "Savings"),
+            ("Input.Currency", "USD"), ("Input.Balance", "100"), ("Input.IncludeInAvailable", "false"));
+        var accounts = await app.Query(db => db.BankAccounts.IgnoreQueryFilters().ToDictionaryAsync(a => a.Name, a => a.Id));
+        var checking = accounts["Checking"];
+        var savings = accounts["Savings"];
+        var previousDate = Billing.FirstOfMonth(DateOnly.FromDateTime(DateTime.Today)).AddMonths(-1);
+        await Save(client, "/Savings/Edit", ("Input.SavingsAccountId", savings), ("Input.TransferAccountId", checking),
+            ("Input.Type", "Deposit"), ("Input.Amount", "40"), ("Input.Date", previousDate.ToString("yyyy-MM-dd")),
+            ("Input.Description", "Previous month"));
+        foreach (var (type, amount, transfer) in new[]
+        {
+            ("Deposit", "200", checking.ToString()),
+            ("Deposit", "50", ""),
+            ("Withdrawal", "25", checking.ToString()),
+            ("Dividend", "10", "")
+        })
+        {
+            await Save(client, "/Savings/Edit", ("Input.SavingsAccountId", savings), ("Input.TransferAccountId", transfer),
+                ("Input.Type", type), ("Input.Amount", amount), ("Input.Date", Today), ("Input.Description", type));
+        }
+        var balances = await app.Query(db => db.BankAccounts.IgnoreQueryFilters().ToDictionaryAsync(a => a.Id, a => a.Balance));
+        Assert.Equal(375m, balances[savings]);
+        Assert.Equal(785m, balances[checking]);
+        Assert.Empty(await app.Query(db => db.Incomes.IgnoreQueryFilters().ToListAsync()));
+        Assert.Empty(await app.Query(db => db.Expenses.IgnoreQueryFilters().ToListAsync()));
+        var html = await client.GetStringAsync("/Savings");
+        using var chart = JsonDocument.Parse(Regex.Match(html, """<script type="application/json">(.*?)</script>""", RegexOptions.Singleline).Groups[1].Value);
+        var series = chart.RootElement.GetProperty("series");
+        Assert.Equal(250m, series[0].GetProperty("data")[5].GetDecimal());
+        Assert.Equal(40m, series[0].GetProperty("data")[4].GetDecimal());
+        Assert.Equal(25m, series[1].GetProperty("data")[5].GetDecimal());
+        Assert.Equal(10m, series[2].GetProperty("data")[5].GetDecimal());
+        Assert.Contains("235.00 USD", html);
+        Assert.Contains("375.00 USD", html);
+        var dashboard = await client.GetStringAsync("/");
+        Assert.Contains("Savings by month", dashboard);
+        Assert.Contains("375.00 USD", dashboard);
+
+        var dividend = await app.Query(db => db.SavingsActivities.IgnoreQueryFilters().SingleAsync(a => a.Type == SavingsActivityType.Dividend));
+        await Save(client, $"/Savings/Edit/{dividend.Id}", ("Input.SavingsAccountId", savings), ("Input.Type", "Dividend"),
+            ("Input.Amount", "15"), ("Input.Date", Today), ("Input.Description", "Interest"));
+        var deposit = await app.Query(db => db.SavingsActivities.IgnoreQueryFilters().SingleAsync(a => a.Amount == 200m));
+        var deleted = await Post(client, "/Savings", $"/Savings?handler=Delete&id={deposit.Id}", ("Month", Month));
+        Assert.Equal(HttpStatusCode.Redirect, deleted.StatusCode);
+        balances = await app.Query(db => db.BankAccounts.IgnoreQueryFilters().ToDictionaryAsync(a => a.Id, a => a.Balance));
+        Assert.Equal(180m, balances[savings]);
+        Assert.Equal(985m, balances[checking]);
+
+        var other = await Register(app, "other-savings@example.com");
+        Assert.DoesNotContain("180.00 USD", await other.GetStringAsync("/Savings"));
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/Savings/Edit/{dividend.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await Post(other, "/Savings", $"/Savings?handler=Delete&id={dividend.Id}")).StatusCode);
+
+        var admin = app.CreateClient(new() { AllowAutoRedirect = false });
+        Assert.Equal(HttpStatusCode.Redirect, (await Login(admin, "admin@example.com", "AdminSecret123")).StatusCode);
+        var userId = await app.Query(db => db.Users.Where(u => u.Email == "savings@example.com").Select(u => u.Id).SingleAsync());
+        Assert.Equal(HttpStatusCode.Redirect,
+            (await Post(admin, "/Admin/Users", "/Admin/Users?handler=Delete", ("id", userId))).StatusCode);
+        Assert.Empty(await app.Query(db => db.SavingsActivities.IgnoreQueryFilters().ToListAsync()));
+        Assert.Empty(await app.Query(db => db.BankAccounts.IgnoreQueryFilters().ToListAsync()));
+    }
+
+    [Fact]
+    public async Task SavingsRejectInvalidAccountsAndProtectRecordedAccountDetails()
+    {
+        using var app = new App();
+        var client = await Register(app, "validation-savings@example.com");
+        await Save(client, "/Banks/Edit", ("Input.Name", "Bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Post(client, "/Account/Settings", "/Account/Settings?handler=Rate", ("code", "EUR"), ("rate", "1.10"));
+        foreach (var (name, type, currency) in new[]
+        {
+            ("Savings", "Savings", "USD"), ("Checking", "Checking", "USD"), ("Euros", "Checking", "EUR")
+        })
+            await Save(client, "/Accounts/Edit", ("Input.Name", name), ("Input.BankId", bank), ("Input.Type", type),
+                ("Input.Currency", currency), ("Input.Balance", "100"));
+        var accounts = await app.Query(db => db.BankAccounts.IgnoreQueryFilters().ToDictionaryAsync(a => a.Name, a => a.Id));
+
+        async Task Reject(int savings, string type, int? transfer, string date, string amount, string error)
+        {
+            var response = await Post(client, "/Savings/Edit", "/Savings/Edit",
+                ("Input.SavingsAccountId", savings), ("Input.Type", type), ("Input.TransferAccountId", transfer?.ToString() ?? ""),
+                ("Input.Date", date), ("Input.Amount", amount), ("Input.Description", "Invalid"));
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+            Assert.True(html.Contains(error), Regex.Match(html, "(?s)validation-summary.*?</div>").Value);
+        }
+        await Reject(accounts["Checking"], "Deposit", null, Today, "10", "Select a valid savings account.");
+        await Reject(accounts["Savings"], "Deposit", accounts["Euros"], Today, "10", "same currency");
+        await Reject(accounts["Savings"], "Dividend", accounts["Checking"], Today, "10", "cannot have a transfer account");
+        await Reject(accounts["Savings"], "Deposit", null, DateTime.Today.AddDays(1).ToString("yyyy-MM-dd"), "10", "between 1900 and today");
+        await Reject(accounts["Savings"], "Deposit", null, Today, "10.001", "two decimal places");
+        await Reject(accounts["Savings"], "999", null, Today, "10", "The value '999' is invalid.");
+        Assert.Empty(await app.Query(db => db.SavingsActivities.IgnoreQueryFilters().ToListAsync()));
+        Assert.All(await app.Query(db => db.BankAccounts.IgnoreQueryFilters().ToListAsync()), a => Assert.Equal(100m, a.Balance));
+
+        var other = await Register(app, "foreign-savings@example.com");
+        var foreign = await Post(other, "/Savings/Edit", "/Savings/Edit",
+            ("Input.SavingsAccountId", accounts["Savings"]), ("Input.Type", "Deposit"), ("Input.Amount", "10"),
+            ("Input.Date", Today), ("Input.Description", "Foreign"));
+        Assert.Equal(HttpStatusCode.OK, foreign.StatusCode);
+        Assert.Contains("Select a valid savings account.", WebUtility.HtmlDecode(await foreign.Content.ReadAsStringAsync()));
+
+        await Save(client, "/Savings/Edit", ("Input.SavingsAccountId", accounts["Savings"]), ("Input.TransferAccountId", accounts["Checking"]),
+            ("Input.Type", "Deposit"), ("Input.Amount", "10"), ("Input.Date", Today), ("Input.Description", "Deposit"));
+        foreach (var name in new[] { "Savings", "Checking" })
+        {
+            var id = accounts[name];
+            Assert.Equal(HttpStatusCode.Redirect, (await Post(client, "/Accounts", $"/Accounts?handler=Delete&id={id}")).StatusCode);
+            Assert.Contains("Delete the related savings activity", WebUtility.HtmlDecode(await client.GetStringAsync("/Accounts")));
+            var changed = await Post(client, "/Accounts/Edit", $"/Accounts/Edit/{id}", ("Input.Name", name), ("Input.BankId", bank),
+                ("Input.Type", name == "Savings" ? "Checking" : "Savings"), ("Input.Currency", "EUR"), ("Input.Balance", "100"));
+            var errors = WebUtility.HtmlDecode(await changed.Content.ReadAsStringAsync());
+            Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+            Assert.Contains("The currency cannot be changed", errors);
+            Assert.Contains("The account type cannot be changed", errors);
+        }
+        Assert.Equal(3, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().CountAsync()));
+    }
+
+    [Fact]
+    public async Task LendingChartsShowRepaymentsByPersonInTheUsersCurrency()
+    {
+        using var app = new App();
+        var client = await Register(app, "lending-charts@example.com");
+        Assert.Contains("Split a payment to see your lending report.", await client.GetStringAsync("/Lending"));
+        var category = await app.Query(db => db.Categories.IgnoreQueryFilters().Where(c => c.Name == "Groceries").Select(c => c.Id).SingleAsync());
+        await Post(client, "/Account/Settings", "/Account/Settings?handler=Rate", ("code", "EUR"), ("rate", "1.10"));
+        await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", "100"), ("Input.Currency", "USD"),
+            ("Input.Description", "Shared dinner"), ("Input.CategoryId", category), ("Input.Method", "Cash"),
+            ("Input.Shares[0].Person", "Luis"), ("Input.Shares[0].Amount", "60"),
+            ("Input.Shares[1].Person", "Ana"), ("Input.Shares[1].Amount", "20"));
+        await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", "100"), ("Input.Currency", "EUR"),
+            ("Input.Description", "Shared trip"), ("Input.CategoryId", category), ("Input.Method", "Cash"),
+            ("Input.Shares[0].Person", "luis"), ("Input.Shares[0].Amount", "40"));
+        var share = await app.Query(db => db.LoanShares.IgnoreQueryFilters().SingleAsync(s => s.Amount == 60m));
+        var details = $"/Lending/Details/{share.ExpenseId}";
+        Assert.Equal(HttpStatusCode.Redirect,
+            (await Post(client, details, details + "?handler=Repay", ("shareId", share.Id), ("date", Today), ("amount", "10"))).StatusCode);
+        foreach (var (owed, paid) in new[] { (20m, "5"), (40m, "10") })
+        {
+            var paymentShare = await app.Query(db => db.LoanShares.IgnoreQueryFilters().SingleAsync(s => s.Amount == owed));
+            var paymentDetails = $"/Lending/Details/{paymentShare.ExpenseId}";
+            Assert.Equal(HttpStatusCode.Redirect,
+                (await Post(client, paymentDetails, paymentDetails + "?handler=Repay",
+                    ("shareId", paymentShare.Id), ("date", Today), ("amount", paid))).StatusCode);
+        }
+
+        var html = await client.GetStringAsync("/Lending");
+        var charts = Regex.Matches(html, """<script type="application/json">(.*?)</script>""", RegexOptions.Singleline);
+        Assert.Equal(2, charts.Count);
+        using var people = JsonDocument.Parse(charts[0].Groups[1].Value);
+        Assert.Equal("bar", people.RootElement.GetProperty("type").GetString());
+        Assert.True(people.RootElement.GetProperty("stacked").GetBoolean());
+        var labels = people.RootElement.GetProperty("labels");
+        Assert.Equal(2, labels.GetArrayLength());
+        Assert.Equal("Luis", labels[0].GetString());
+        Assert.Equal("Ana", labels[1].GetString());
+        var series = people.RootElement.GetProperty("series");
+        Assert.Equal(21m, series[0].GetProperty("data")[0].GetDecimal());
+        Assert.Equal(5m, series[0].GetProperty("data")[1].GetDecimal());
+        Assert.Equal(83m, series[1].GetProperty("data")[0].GetDecimal());
+        Assert.Equal(15m, series[1].GetProperty("data")[1].GetDecimal());
+        using var progress = JsonDocument.Parse(charts[1].Groups[1].Value);
+        Assert.Equal("bar", progress.RootElement.GetProperty("type").GetString());
+        Assert.Equal("Total lent", progress.RootElement.GetProperty("labels")[0].GetString());
+        Assert.Equal("Payments received", progress.RootElement.GetProperty("labels")[1].GetString());
+        Assert.Equal(124m, progress.RootElement.GetProperty("series")[0].GetProperty("data")[0].GetDecimal());
+        Assert.Equal(26m, progress.RootElement.GetProperty("series")[0].GetProperty("data")[1].GetDecimal());
+        Assert.Contains("Total lent: <strong>124.00 USD</strong>", html);
+        Assert.Contains("Payments received: <strong>26.00 USD</strong>", html);
+
+        var other = await Register(app, "other-lending-charts@example.com");
+        var otherHtml = await other.GetStringAsync("/Lending");
+        Assert.DoesNotContain("application/json", otherHtml);
+        Assert.DoesNotContain("Shared dinner", otherHtml);
+        await Post(client, "/Lending", "/Language?returnUrl=%2FLending", ("culture", "es"));
+        html = WebUtility.HtmlDecode(await client.GetStringAsync("/Lending"));
+        Assert.Contains("Préstamos por persona (USD)", html);
+        Assert.Contains("Total prestado vs. pagos recibidos (USD)", html);
+    }
+
+    [Fact]
+    public async Task DashboardSeparatesReceivedIncomeFromMonthlyForecast()
+    {
+        using var app = new App();
+        var client = await Register(app, "dashboard@example.com");
+        var category = await app.Query(db => db.Categories.IgnoreQueryFilters().Where(c => c.Name == "Groceries").Select(c => c.Id).SingleAsync());
+        await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", "100"), ("Input.Currency", "USD"),
+            ("Input.Description", "Paid"), ("Input.Type", "Salary"), ("Input.Received", "true"));
+        await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", "200"), ("Input.Currency", "USD"),
+            ("Input.Description", "Pending"), ("Input.Type", "Salary"), ("Input.Received", "false"));
+        await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", "30"), ("Input.Currency", "USD"),
+            ("Input.Description", "Food"), ("Input.CategoryId", category), ("Input.Method", "Cash"));
+        await Save(client, "/Planned/Edit", ("Input.Month", Month), ("Input.Name", "Food"),
+            ("Input.Amount", "50"), ("Input.Currency", "USD"), ("Input.CategoryId", category));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+        foreach (var (label, value) in new[]
+        {
+            ("Income received", "100.00"), ("Expenses recorded", "30.00"), ("Received minus expenses", "70.00"),
+            ("Income still pending", "200.00"), ("Planned expenses still remaining", "20.00"),
+            ("Forecast surplus / shortfall", "250.00")
+        })
+            Assert.Matches($""">{Regex.Escape(label)}</td><td[^>]*>{Regex.Escape(value)} USD</td>""", html);
+        Assert.Contains("Monthly activity, not your bank balance.", html);
+        await Post(client, "/", "/Language?returnUrl=%2F", ("culture", "es"));
+        html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+        Assert.Contains("Ingresos pendientes de recibir", html);
+        Assert.Contains("Ahorros por mes", html);
     }
 
     [Fact]

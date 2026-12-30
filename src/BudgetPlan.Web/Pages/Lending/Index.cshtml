@@ -1,9 +1,45 @@
 @page
 @model BudgetPlan.Web.Pages.Lending.IndexModel
-@{ ViewData["Title"] = L["Lending"]; }
+@{
+    ViewData["Title"] = L["Lending"];
+    var totalLent = Model.People.Sum(p => p.Owed);
+    var totalPayments = Model.People.Sum(p => p.Repaid);
+}
 
 <h1>@L["Lending"]</h1>
 <a asp-page="/Expenses/Edit" asp-route-split="true" class="btn btn-primary mb-3">@L["Split a payment"]</a>
+
+@if (Model.People.Count > 0)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-lg-8">
+            <section class="dashboard-panel chart-panel">
+                <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Lending by person"]} ({Model.Rates.Base})", "bar",
+                    Model.People.Select(p => p.Name).ToArray(),
+                    [
+                        new(L["Paid"], Model.People.Select(p => p.Repaid).ToArray()),
+                        new(L["Outstanding"], Model.People.Select(p => p.Owed - p.Repaid).ToArray())
+                    ], true)' />
+            </section>
+        </div>
+        <div class="col-lg-4">
+            <section class="dashboard-panel chart-panel">
+                <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Total lent vs. repayments"]} ({Model.Rates.Base})", "bar",
+                    [L["Total lent"], L["Payments received"]],
+                    [new(L["Amount"], [totalLent, totalPayments])])' />
+                <p class="empty-note">
+                    @L["Total lent"]: <strong>@Fmt.Money(totalLent, Model.Rates.Base)</strong><br />
+                    @L["Payments received"]: <strong>@Fmt.Money(totalPayments, Model.Rates.Base)</strong>
+                </p>
+            </section>
+        </div>
+    </div>
+    <p class="text-muted">@L["Charts show only money owed by other people, converted to your main currency."]</p>
+}
+else
+{
+    <p class="empty-note mb-4">@L["Split a payment to see your lending report."]</p>
+}
 
 <h2 class="h4">@L["Balance by person"]</h2>
 <table class="table">
@@ -37,3 +73,7 @@
         }
     </tbody>
 </table>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.js"></script>
+}
