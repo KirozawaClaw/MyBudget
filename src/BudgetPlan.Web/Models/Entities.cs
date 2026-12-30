@@ -24,6 +24,14 @@ public abstract class Entity : IOwned
     public string UserId { get; set; } = "";
 }
 
+public class SavedFilter : Entity
+{
+    public string Page { get; set; } = "";
+    public DateOnly Month { get; set; }
+    public int Months { get; set; } = 12;
+    public int? CategoryId { get; set; }
+}
+
 public enum AccountType { Checking, Savings }
 public enum SavingsActivityType { Deposit, Withdrawal, Dividend }
 public enum PaymentMethod { Cash, DebitCard, CreditCard, BankTransfer, Other }
@@ -151,6 +159,15 @@ public class PlannedExpense : Entity
     public string Name { get; set; } = "";
     public int CategoryId { get; set; }
     public Category? Category { get; set; }
+    public decimal Amount { get; set; }
+    public string Currency { get; set; } = "";
+}
+
+public class PlannedIncome : Entity
+{
+    public DateOnly Month { get; set; }
+    public string Name { get; set; } = "";
+    public IncomeType Type { get; set; }
     public decimal Amount { get; set; }
     public string Currency { get; set; } = "";
 }

@@ -20,7 +20,15 @@ public class IndexModel(AppDbContext db) : AppPageModel(db)
 
     public async Task OnGetAsync()
     {
+        var filter = await SavedFilters("expenses");
+        if (!Request.Query.ContainsKey(nameof(Month))) Month = filter.Month.ToString("yyyy-MM");
+        if (!Request.Query.ContainsKey(nameof(CategoryId))) CategoryId = filter.CategoryId;
+        CategoryId = await ValidFilterCategory(CategoryId);
         SelectedMonth = Fmt.ParseMonth(Month);
+        Month = SelectedMonth.ToString("yyyy-MM");
+        filter.Month = SelectedMonth;
+        filter.CategoryId = CategoryId;
+        await Db.SaveChangesAsync();
         var from = SelectedMonth;
         var to = from.AddMonths(1);
         Items = await Db.Expenses

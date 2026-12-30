@@ -168,7 +168,12 @@ public class AppTests
         }
 
         // 100 EUR balance + 1000 EUR just invested at 1.10, plus 30 USD of stock.
-        Assert.Contains("1,240.00 USD", await client.GetStringAsync("/Investments"));
+        var portfolioHtml = await client.GetStringAsync("/Investments");
+        Assert.Contains("1,240.00 USD", portfolioHtml);
+        Assert.Contains("How your total value is calculated", portfolioHtml);
+        Assert.Contains("110.00 USD", portfolioHtml);
+        Assert.Contains("1,100.00 USD", portfolioHtml);
+        Assert.Contains("30.00 USD", portfolioHtml);
 
         client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("es");
         var spanish = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
@@ -492,6 +497,190 @@ public class AppTests
         html = WebUtility.HtmlDecode(await client.GetStringAsync("/Lending"));
         Assert.Contains("Préstamos por persona (USD)", html);
         Assert.Contains("Total prestado vs. pagos recibidos (USD)", html);
+    }
+
+    [Fact]
+    public async Task FiltersPersistAcrossBrowsersAndReportTotalsMatchTheSelectedExpenses()
+    {
+        using var app = new App();
+        var client = await Register(app, "filters@example.com");
+        var category = await app.Query(db => db.Categories.IgnoreQueryFilters().Where(c => c.Name == "Groceries").Select(c => c.Id).SingleAsync());
+        await Save(client, "/Expenses/Edit", ("Input.Date", "2015-04-12"), ("Input.Amount", "75"), ("Input.Currency", "USD"),
+            ("Input.Description", "Filtered food"), ("Input.CategoryId", category), ("Input.Method", "Cash"),
+            ("Input.Shares[0].Person", "Friend"), ("Input.Shares[0].Amount", "25"));
+        await client.GetStringAsync($"/Expenses?Month=2015-04&CategoryId={category}");
+        await client.GetStringAsync("/Incomes?Month=2016-06");
+        var report = await client.GetStringAsync($"/Reports?Month=2015-04&Months=6&CategoryId={category}");
+        Assert.Contains("50.00 USD", report);
+        using var chart = JsonDocument.Parse(Regex.Match(report, """<script type="application/json">(.*?)</script>""", RegexOptions.Singleline).Groups[1].Value);
+        var total = chart.RootElement.GetProperty("series").EnumerateArray().Single(s => s.GetProperty("label").GetString() == "Total spent");
+        Assert.Equal("line", total.GetProperty("type").GetString());
+        Assert.Equal("total", total.GetProperty("stack").GetString());
+        Assert.Equal(50m, total.GetProperty("data")[5].GetDecimal());
+        var browser = app.CreateClient(new() { AllowAutoRedirect = false });
+        Assert.Equal(HttpStatusCode.Redirect, (await Login(browser, "filters@example.com", "Secret123")).StatusCode);
+        var expenses = await browser.GetStringAsync("/Expenses");
+        Assert.Contains("value=\"2015-04\"", expenses);
+        Assert.Contains("Filtered food", expenses);
+        Assert.Contains("data-auto-month", expenses);
+        Assert.Contains("data-select-all=\"bulk-select\"", expenses);
+        Assert.Contains("value=\"2016-06\"", await browser.GetStringAsync("/Incomes"));
+        Assert.Contains("value=\"2015-04\"", await browser.GetStringAsync("/Reports"));
+        await browser.GetStringAsync("/Expenses?Month=2015-04&CategoryId=");
+        var saved = await app.Query(db => db.SavedFilters.IgnoreQueryFilters().SingleAsync(f => f.Page == "expenses"));
+        Assert.Null(saved.CategoryId);
+        var other = await Register(app, "other-filters@example.com");
+        Assert.Contains($"value=\"{Month}\"", await other.GetStringAsync("/Expenses"));
+        Assert.DoesNotContain("Filtered food", await other.GetStringAsync("/Expenses"));
+    }
+
+    [Fact]
+    public async Task BulkExpenseChangesPreserveSharesAndReverseBalancesAtomically()
+    {
+        using var app = new App();
+        var client = await Register(app, "bulk-expenses@example.com");
+        await Save(client, "/Banks/Edit", ("Input.Name", "Bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Save(client, "/Accounts/Edit", ("Input.Name", "Checking"), ("Input.BankId", bank), ("Input.Type", "Checking"),
+            ("Input.Currency", "USD"), ("Input.Balance", "1000"));
+        var account = await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Id).SingleAsync());
+        await Save(client, "/Cards/Edit", ("Input.Name", "Visa"), ("Input.BankId", bank), ("Input.Currency", "USD"),
+            ("Input.PeriodStartDay", 15), ("Input.PaymentDay", 1));
+        var card = await app.Query(db => db.CreditCards.IgnoreQueryFilters().Select(c => c.Id).SingleAsync());
+        var categories = await app.Query(db => db.Categories.IgnoreQueryFilters().ToDictionaryAsync(c => c.Name, c => c.Id));
+        foreach (var amount in new[] { "100", "50" })
+            await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", amount), ("Input.Currency", "USD"),
+                ("Input.Description", amount), ("Input.CategoryId", categories["Groceries"]), ("Input.Method", "DebitCard"),
+                ("Input.BankAccountId", account), ("Input.Shares[0].Person", "Friend"), ("Input.Shares[0].Amount", "20"));
+        var items = await app.Query(db => db.Expenses.IgnoreQueryFilters().Include(e => e.Shares).OrderBy(e => e.Id).ToListAsync());
+        var details = $"/Lending/Details/{items[0].Id}";
+        await Post(client, details, details + "?handler=Repay", ("shareId", items[0].Shares[0].Id),
+            ("date", Today), ("amount", "10"), ("bankAccountId", account));
+        var form = $"/Expenses/Bulk?Ids={items[0].Id}&Ids={items[1].Id}";
+        var other = await Register(app, "other-bulk@example.com");
+        var otherCategory = await app.Query(db => db.Categories.IgnoreQueryFilters()
+            .Where(c => c.Name == "Groceries" && c.Id != categories["Groceries"]).Select(c => c.Id).SingleAsync());
+        await Save(other, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", "5"), ("Input.Currency", "USD"),
+            ("Input.Description", "Foreign"), ("Input.CategoryId", otherCategory), ("Input.Method", "Cash"));
+        var foreign = await app.Query(db => db.Expenses.IgnoreQueryFilters().Where(e => e.Description == "Foreign").Select(e => e.Id).SingleAsync());
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(client, form, "/Expenses/Bulk",
+            ("Ids", items[0].Id), ("Ids", foreign), ("CategoryId", categories["Rent"]))).StatusCode);
+        Assert.Equal(categories["Groceries"], await app.Query(db => db.Expenses.IgnoreQueryFilters().Where(e => e.Id == items[0].Id).Select(e => e.CategoryId).SingleAsync()));
+        var date = DateOnly.FromDateTime(DateTime.Today).AddMonths(1);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(client, form, "/Expenses/Bulk",
+            ("Ids", items[0].Id), ("Ids", items[1].Id), ("CategoryId", categories["Rent"]),
+            ("Date", date.ToString("yyyy-MM-dd")), ("ChangePayment", "true"), ("Method", "CreditCard"), ("CreditCardId", card))).StatusCode);
+        Assert.Equal(1010m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+        var changed = await app.Query(db => db.Expenses.IgnoreQueryFilters().Include(e => e.Shares).Where(e => e.Id != foreign).ToListAsync());
+        Assert.All(changed, e => {
+            Assert.Equal(categories["Rent"], e.CategoryId);
+            Assert.Equal(Billing.DueDate(date, 15, 1), e.DueDate);
+            Assert.Null(e.BankAccountId);
+            Assert.Single(e.Shares);
+        });
+        var invalid = await Post(client, form, "/Expenses/Bulk", ("Ids", items[0].Id), ("Ids", items[1].Id),
+            ("ChangePayment", "true"), ("Method", "CreditCard"), ("CreditCardId", "999999"), ("CategoryId", categories["Dining"]));
+        Assert.Equal(HttpStatusCode.OK, invalid.StatusCode);
+        Assert.All(await app.Query(db => db.Expenses.IgnoreQueryFilters().Where(e => e.Id != foreign).ToListAsync()),
+            e => Assert.Equal(categories["Rent"], e.CategoryId));
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(client, form, "/Expenses/Bulk?handler=Delete",
+            ("Ids", items[0].Id), ("Ids", items[1].Id))).StatusCode);
+        Assert.Equal(1000m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+        Assert.Empty(await app.Query(db => db.Repayments.IgnoreQueryFilters().ToListAsync()));
+        Assert.Equal(1, await app.Query(db => db.Expenses.IgnoreQueryFilters().CountAsync()));
+    }
+
+    [Fact]
+    public async Task BulkIncomeReceiptDoesNotDoubleCreditAndDeleteReversesIt()
+    {
+        using var app = new App();
+        var client = await Register(app, "bulk-incomes@example.com");
+        await Save(client, "/Banks/Edit", ("Input.Name", "Bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Save(client, "/Accounts/Edit", ("Input.Name", "Account"), ("Input.BankId", bank), ("Input.Type", "Checking"),
+            ("Input.Currency", "USD"), ("Input.Balance", "1000"));
+        var account = await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Id).SingleAsync());
+        foreach (var amount in new[] { "20", "30" })
+            await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", amount), ("Input.Currency", "USD"),
+                ("Input.Description", amount), ("Input.Type", "Salary"), ("Input.Received", "false"), ("Input.BankAccountId", account));
+        var ids = await app.Query(db => db.Incomes.IgnoreQueryFilters().OrderBy(i => i.Id).Select(i => i.Id).ToArrayAsync());
+        var form = $"/Incomes/Bulk?Ids={ids[0]}&Ids={ids[1]}";
+        for (var pass = 0; pass < 2; pass++)
+            Assert.Equal(HttpStatusCode.Redirect, (await Post(client, form, "/Incomes/Bulk",
+                ("Ids", ids[0]), ("Ids", ids[1]), ("Received", "true"), ("Type", "Sale"), ("Date", "2015-04-12"))).StatusCode);
+        Assert.Equal(1050m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+        Assert.All(await app.Query(db => db.Incomes.IgnoreQueryFilters().ToListAsync()), i => {
+            Assert.True(i.Received); Assert.Equal(IncomeType.Sale, i.Type); Assert.Equal(new DateOnly(2015, 4, 12), i.Date);
+        });
+        var other = await Register(app, "foreign-incomes@example.com");
+        Assert.Equal(HttpStatusCode.NotFound, (await Post(other, "/Incomes", "/Incomes/Bulk",
+            ("Ids", ids[0]), ("Received", "false"))).StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(client, form, "/Incomes/Bulk?handler=Delete", ("Ids", ids[0]), ("Ids", ids[1]))).StatusCode);
+        Assert.Equal(1000m, await app.Query(db => db.BankAccounts.IgnoreQueryFilters().Select(a => a.Balance).SingleAsync()));
+        Assert.Empty(await app.Query(db => db.Incomes.IgnoreQueryFilters().ToListAsync()));
+    }
+
+    [Fact]
+    public async Task IncomePlansCompareOnlyReceivedIncomeWithoutChangingTheLedger()
+    {
+        using var app = new App();
+        var client = await Register(app, "income-plans@example.com");
+        await Save(client, "/PlannedIncomes/Edit", ("Input.Month", Month), ("Input.Name", "Salary target"),
+            ("Input.Type", "Salary"), ("Input.Amount", "500"), ("Input.Currency", "USD"));
+        Assert.Empty(await app.Query(db => db.Incomes.IgnoreQueryFilters().ToListAsync()));
+        foreach (var received in new[] { "true", "false" })
+            await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Description", received), ("Input.Type", "Salary"),
+                ("Input.Amount", "100"), ("Input.Currency", "USD"), ("Input.Received", received));
+        var html = await client.GetStringAsync("/PlannedIncomes");
+        using var chart = JsonDocument.Parse(Regex.Match(html, """<script type="application/json">(.*?)</script>""", RegexOptions.Singleline).Groups[1].Value);
+        Assert.Equal(500m, chart.RootElement.GetProperty("series")[0].GetProperty("data")[0].GetDecimal());
+        Assert.Equal(100m, chart.RootElement.GetProperty("series")[1].GetProperty("data")[0].GetDecimal());
+        var plan = await app.Query(db => db.PlannedIncomes.IgnoreQueryFilters().SingleAsync());
+        var other = await Register(app, "other-income-plans@example.com");
+        Assert.DoesNotContain("Salary target", await other.GetStringAsync("/PlannedIncomes"));
+        Assert.Equal(HttpStatusCode.NotFound, (await other.GetAsync($"/PlannedIncomes/Edit/{plan.Id}")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Post(client, "/PlannedIncomes/Edit", "/PlannedIncomes/Edit",
+            ("Input.Month", "nonsense"), ("Input.Name", "Invalid"), ("Input.Type", "Salary"), ("Input.Amount", "100"), ("Input.Currency", "USD"))).StatusCode);
+        Assert.Equal(1, await app.Query(db => db.PlannedIncomes.IgnoreQueryFilters().CountAsync()));
+        Assert.Equal(HttpStatusCode.Redirect, (await Post(client, "/PlannedIncomes", $"/PlannedIncomes?handler=Delete&id={plan.Id}")).StatusCode);
+        Assert.Empty(await app.Query(db => db.PlannedIncomes.IgnoreQueryFilters().ToListAsync()));
+        Assert.Equal(2, await app.Query(db => db.Incomes.IgnoreQueryFilters().CountAsync()));
+    }
+
+    [Fact]
+    public async Task DashboardIncludesFutureCardStatementsAndTotalPlannedVersusActual()
+    {
+        using var app = new App();
+        var client = await Register(app, "future-cards@example.com");
+        await Save(client, "/Banks/Edit", ("Input.Name", "Bank"));
+        var bank = await app.Query(db => db.Banks.IgnoreQueryFilters().Select(b => b.Id).SingleAsync());
+        await Save(client, "/Cards/Edit", ("Input.Name", "Visa"), ("Input.BankId", bank), ("Input.Currency", "USD"),
+            ("Input.PeriodStartDay", 1), ("Input.PaymentDay", 1));
+        var card = await app.Query(db => db.CreditCards.IgnoreQueryFilters().Select(c => c.Id).SingleAsync());
+        var category = await app.Query(db => db.Categories.IgnoreQueryFilters().Where(c => c.Name == "Groceries").Select(c => c.Id).SingleAsync());
+        var next = Billing.NextPaymentDate(DateOnly.FromDateTime(DateTime.Today), 1);
+        foreach (var (offset, amount) in new[] { (-2, "40"), (-1, "60"), (0, "100"), (1, "200") })
+            await Save(client, "/Expenses/Edit", ("Input.Date", next.AddMonths(offset).AddDays(9).ToString("yyyy-MM-dd")),
+                ("Input.Amount", amount), ("Input.Currency", "USD"), ("Input.Description", "Charge"),
+                ("Input.CategoryId", category), ("Input.Method", "CreditCard"), ("Input.CreditCardId", card));
+        await Post(client, $"/Cards/Details/{card}", $"/Cards/Details/{card}?handler=Pay", ("date", Today), ("amount", "20"));
+        await Save(client, "/Planned/Edit", ("Input.Month", Month), ("Input.Name", "Food"),
+            ("Input.CategoryId", category), ("Input.Amount", "300"), ("Input.Currency", "USD"));
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+        foreach (var (date, amount) in new[] { (next, "80.00"), (next.AddMonths(1), "100.00"), (next.AddMonths(2), "200.00") })
+            Assert.Matches($"""<td>{Regex.Escape(Fmt.Date(date))}</td>\s*<td class="amount">{Regex.Escape(amount)} USD</td>""", html);
+        var charts = Regex.Matches(html, """<script type="application/json">(.*?)</script>""", RegexOptions.Singleline);
+        using var comparison = JsonDocument.Parse(charts[charts.Count - 1].Groups[1].Value);
+        var root = comparison.RootElement;
+        var last = root.GetProperty("labels").GetArrayLength() - 1;
+        Assert.Equal("Total", root.GetProperty("labels")[last].GetString());
+        Assert.Equal(300m, root.GetProperty("series")[0].GetProperty("data")[last].GetDecimal());
+        var first = Billing.FirstOfMonth(DateOnly.FromDateTime(DateTime.Today));
+        var end = first.AddMonths(1);
+        var currentExpense = await app.Query(db => db.Expenses.IgnoreQueryFilters().Where(e => e.Date >= first && e.Date < end).ToListAsync());
+        Assert.Equal(currentExpense.Sum(e => e.Amount), root.GetProperty("series")[1].GetProperty("data")[last].GetDecimal());
+        var planned = await client.GetStringAsync("/Planned");
+        Assert.True(planned.IndexOf("chart-box", StringComparison.Ordinal) < planned.IndexOf("Planned expense list", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -17,7 +17,12 @@ public class IndexModel(AppDbContext db) : AppPageModel(db)
 
     public async Task OnGetAsync()
     {
+        var filter = await SavedFilters("savings");
+        if (!Request.Query.ContainsKey(nameof(Month))) Month = filter.Month.ToString("yyyy-MM");
         SelectedMonth = Fmt.ParseMonth(Month);
+        Month = SelectedMonth.ToString("yyyy-MM");
+        filter.Month = SelectedMonth;
+        await Db.SaveChangesAsync();
         var to = SelectedMonth.AddMonths(1);
         Items = await Db.SavingsActivities.AsNoTracking().Include(a => a.SavingsAccount).Include(a => a.TransferAccount)
             .Where(a => a.Date >= SelectedMonth && a.Date < to).OrderByDescending(a => a.Date).ThenByDescending(a => a.Id)

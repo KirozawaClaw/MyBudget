@@ -7,10 +7,12 @@
 <a asp-page="Edit" asp-route-split="true" class="btn btn-outline-primary mb-3">@L["Split a payment"]</a>
 <a asp-page="/Import" asp-route-kind="expenses" class="btn btn-outline-primary mb-3">@L["Import expenses"]</a>
 
-<form method="get" class="row g-2 align-items-end mb-3">
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
+<form method="get" class="row g-2 align-items-end mb-3" data-month-filter>
+    <input type="hidden" name="AppliedCategoryId" value="@Model.CategoryId" />
     <div class="col-sm-3">
         <label class="form-label" for="month">@L["Month"]</label>
-        <input class="form-control" type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" />
+        <input class="form-control" type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" data-auto-month />
     </div>
     <div class="col-sm-3">
         <label class="form-label" for="category">@L["Category"]</label>
@@ -18,13 +20,17 @@
             <option value="">@L["All categories"]</option>
         </select>
     </div>
-    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter category"]</button></div>
 </form>
 
+<form method="get" asp-page="Bulk" id="bulk-select" class="mb-3">
+    <button class="btn btn-outline-primary">@L["Edit selected"]</button>
+</form>
 <div class="table-responsive">
     <table class="table">
         <thead>
             <tr>
+                <th><input type="checkbox" class="form-check-input" data-select-all="bulk-select" aria-label="@L["Select all shown transactions"]" /></th>
                 <th>@L["Date"]</th><th>@L["Description"]</th><th>@L["Category"]</th><th>@L["How it was paid"]</th>
                 <th>@L["Card payment date"]</th><th class="amount">@L["Amount"]</th><th class="amount">@L["My part"]</th><th></th>
             </tr>
@@ -33,6 +39,7 @@
             @foreach (var e in Model.Items)
             {
                 <tr>
+                    <td><input type="checkbox" name="Ids" value="@e.Id" form="bulk-select" class="form-check-input" aria-label="@L["Select transaction {0}", e.Description]" /></td>
                     <td>@Fmt.Date(e.Date)</td>
                     <td>
                         @e.Description
@@ -57,7 +64,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="6">@L["Total of my expenses"]</th>
+                <th colspan="7">@L["Total of my expenses"]</th>
                 <th class="amount">@Fmt.Money(Model.Items.Sum(e => Model.Rates.ToBase(e.OwnAmount, e.Currency)), Model.Rates.Base)</th>
                 <th></th>
             </tr>

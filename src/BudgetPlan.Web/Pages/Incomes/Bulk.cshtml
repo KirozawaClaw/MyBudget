@@ -1,0 +1,18 @@
+@page
+@model BudgetPlan.Web.Pages.Incomes.BulkModel
+@{ ViewData["Title"] = L["Bulk edit incomes"]; }
+<h1>@ViewData["Title"]</h1>
+<p>@L["Selected transactions: {0}", Model.Items.Count]</p>
+<p class="text-muted">@L["Empty fields keep their existing values. All selected transactions are updated together."]</p>
+<form method="post" class="col-md-6">
+    @foreach (var id in Model.Ids) { <input type="hidden" name="Ids" value="@id" /> }
+    <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+    <div class="mb-3"><label for="Date" class="form-label">@L["Date"]</label><input asp-for="Date" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+    <div class="mb-3"><label for="Type" class="form-label">@L["Type"]</label><select asp-for="Type" asp-items="Model.EnumOptions<IncomeType>()" class="form-select"><option value="">@L["Keep existing"]</option></select></div>
+    <div class="mb-3"><label for="Received" class="form-label">@L["Status"]</label><select asp-for="Received" class="form-select"><option value="">@L["Keep existing"]</option><option value="true">@L["Received"]</option><option value="false">@L["Expected"]</option></select></div>
+    <button class="btn btn-primary">@L["Apply changes"]</button><a asp-page="Index" class="btn btn-link">@L["Cancel"]</a>
+</form>
+<form method="post" asp-page-handler="Delete" class="mt-3" data-confirm="@L["Delete all selected transactions?"]">
+    @foreach (var id in Model.Ids) { <input type="hidden" name="Ids" value="@id" /> }
+    <button class="btn btn-outline-danger">@L["Delete selected"]</button>
+</form>

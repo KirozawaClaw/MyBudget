@@ -18,6 +18,7 @@ public record Summary(
     decimal ReceivedThisMonth,
     decimal LentOutstanding)
 {
+    public IReadOnlyList<CardDue> FutureCards { get; init; } = [];
     public decimal CardsDue => Cards.Sum(c => c.AmountInBase);
     public decimal AvailableAfterCards => Cash - CardsDue;
     public decimal AvailableAfterPlanned => AvailableAfterCards - UnpaidPlanned;
@@ -42,9 +43,23 @@ public record CategoryComparison(int CategoryId, string Category, decimal Planne
 }
 
 public record MonthlySeries(string Category, decimal[] Amounts);
+public record IncomeComparison(IncomeType Type, decimal Planned, decimal Received);
 
 public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
 {
+    public async Task<List<IncomeComparison>> CompareIncome(DateOnly month)
+    {
+        month = Billing.FirstOfMonth(month);
+        var to = month.AddMonths(1);
+        var rates = await Rates();
+        var plans = await db.PlannedIncomes.AsNoTracking().Where(p => p.Month == month).ToListAsync();
+        var incomes = await db.Incomes.AsNoTracking().Where(i => i.Received && i.Date >= month && i.Date < to).ToListAsync();
+        return plans.Select(p => p.Type).Union(incomes.Select(i => i.Type)).OrderBy(t => t)
+            .Select(type => new IncomeComparison(type,
+                plans.Where(p => p.Type == type).Sum(p => rates.ToBase(p.Amount, p.Currency)),
+                incomes.Where(i => i.Type == type).Sum(i => rates.ToBase(i.Amount, i.Currency)))).ToList();
+    }
+
     public async Task<SavingsReport> Savings(DateOnly lastMonth, int months)
     {
         var rates = await Rates();
@@ -130,11 +145,17 @@ public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
             .Sum(a => rates.ToBase(a.Balance, a.Currency));
 
         var cards = new List<CardDue>();
+        var futureCards = new List<CardDue>();
         foreach (var card in await db.CreditCards.AsNoTracking().OrderBy(c => c.Name).ToListAsync())
         {
             var paymentDate = Billing.NextPaymentDate(today, card.PaymentDay);
-            var due = CardStatements.DueBy(await Statements(card.Id), paymentDate);
-            cards.Add(new CardDue(card, paymentDate, due, rates.ToBase(due, card.Currency)));
+            var statements = await Statements(card.Id);
+            var due = CardStatements.DueBy(statements, paymentDate);
+            var next = new CardDue(card, paymentDate, due, rates.ToBase(due, card.Currency));
+            cards.Add(next);
+            futureCards.Add(next);
+            futureCards.AddRange(statements.Where(s => s.DueDate > paymentDate && s.Outstanding > 0)
+                .Select(s => new CardDue(card, s.DueDate, s.Outstanding, rates.ToBase(s.Outstanding, card.Currency))));
         }
         var nextPayment = cards.Count > 0 ? cards.Min(c => c.PaymentDate) : month.AddMonths(1).AddDays(-1);
 
@@ -161,7 +182,10 @@ public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
             comparison.Sum(c => c.Actual),
             incomes.Sum(i => rates.ToBase(i.Amount, i.Currency)),
             incomes.Where(i => i.Received).Sum(i => rates.ToBase(i.Amount, i.Currency)),
-            shares.Sum(s => rates.ToBase(s.Outstanding, s.Expense!.Currency)));
+            shares.Sum(s => rates.ToBase(s.Outstanding, s.Expense!.Currency)))
+        {
+            FutureCards = futureCards.OrderBy(c => c.PaymentDate).ThenBy(c => c.Card.Name).ToList()
+        };
     }
 
     public async Task<(List<Institution> Institutions, RateTable Rates, decimal Total)> Portfolio(DateOnly today)

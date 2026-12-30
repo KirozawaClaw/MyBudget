@@ -8,6 +8,9 @@
     var stocks = Model.Institutions.SelectMany(i => i.Stocks.Select(s => (Institution: i, Stock: s))).OrderBy(x => x.Stock.Symbol).ToList();
     var earnings = plans.Where(x => x.Plan.StartDate <= today).Sum(x => rates.ToBase(Investments.ValueAt(x.Plan, today) - x.Plan.Principal, x.Institution.Currency))
         + stocks.Sum(x => rates.ToBase(x.Stock.Quantity * (x.Stock.CurrentPrice - x.Stock.AverageCost), x.Stock.Currency));
+    var cashValue = Model.Institutions.Sum(i => rates.ToBase(i.Balance, i.Currency));
+    var planValue = plans.Where(x => x.Plan.StartDate <= today).Sum(x => rates.ToBase(Investments.ValueAt(x.Plan, today), x.Institution.Currency));
+    var stockValue = stocks.Sum(x => rates.ToBase(x.Stock.Quantity * x.Stock.CurrentPrice, x.Stock.Currency));
 }
 
 <h1>@L["Investments"]</h1>
@@ -15,6 +18,19 @@
     @L["Total value"]: <strong>@Fmt.Money(Model.Total, rates.Base)</strong> ·
     @L["Gain or loss"]: <strong class="@(earnings < 0 ? "text-danger" : "text-success")">@Fmt.Money(earnings, rates.Base)</strong>
 </p>
+<section class="dashboard-panel mb-4">
+    <h2 class="h5">@L["How your total value is calculated"]</h2>
+    <table class="table table-sm">
+        <tbody>
+            <tr><td>@L["Uninvested institution cash"]</td><td class="amount">@Fmt.Money(cashValue, rates.Base)</td></tr>
+            <tr><td>@L["Investment plans: principal + accrued returns"]</td><td class="amount">@Fmt.Money(planValue, rates.Base)</td></tr>
+            <tr><td>@L["Stocks: quantity × current price"]</td><td class="amount">@Fmt.Money(stockValue, rates.Base)</td></tr>
+            <tr><td>@L["Total value"]</td><td class="amount">@Fmt.Money(Model.Total, rates.Base)</td></tr>
+        </tbody>
+    </table>
+    <p class="empty-note">@L["Total value includes both plans and stocks, plus uninvested cash. Future plans are excluded; returns stop at maturity. Current exchange rates are used."]</p>
+    <p class="empty-note">@L["Stock prices are the last entered or refreshed prices, not a live feed. Institution cash must exclude amounts already placed in plans or stocks."]</p>
+</section>
 
 <div class="row">
     <div class="col-lg-8">

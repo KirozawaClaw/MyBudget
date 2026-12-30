@@ -48,7 +48,8 @@
                                 <li><a class="nav-link @(page == "/Index" ? "active" : "")" asp-page="/Index"><svg class="icon" aria-hidden="true"><use href="#icon-grid" /></svg>@L["Dashboard"]</a></li>
                                 <li><a class="nav-link @(page.StartsWith("/Expenses/") ? "active" : "")" asp-page="/Expenses/Index"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up" /></svg>@L["Expenses"]</a></li>
                                 <li><a class="nav-link @(page.StartsWith("/Incomes/") ? "active" : "")" asp-page="/Incomes/Index"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down" /></svg>@L["Incomes"]</a></li>
-                                <li><a class="nav-link @(page.StartsWith("/Planned/") ? "active" : "")" asp-page="/Planned/Index"><svg class="icon" aria-hidden="true"><use href="#icon-calendar" /></svg>@L["Planned"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/Planned/") ? "active" : "")" asp-page="/Planned/Index"><svg class="icon" aria-hidden="true"><use href="#icon-calendar" /></svg>@L["Planned expenses"]</a></li>
+                                <li><a class="nav-link @(page.StartsWith("/PlannedIncomes/") ? "active" : "")" asp-page="/PlannedIncomes/Index"><svg class="icon" aria-hidden="true"><use href="#icon-calendar" /></svg>@L["Planned incomes"]</a></li>
                                 <li><a class="nav-link @(page.StartsWith("/Reports/") ? "active" : "")" asp-page="/Reports/Index"><svg class="icon" aria-hidden="true"><use href="#icon-chart" /></svg>@L["Reports"]</a></li>
                             </ul>
                             <p class="nav-caption nav-caption-spaced">@L["YOUR FINANCES"]</p>

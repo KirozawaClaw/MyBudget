@@ -376,4 +376,42 @@
   <data name="Total lent vs. repayments" xml:space="preserve"><value>Total prestado vs. pagos recibidos</value></data>
   <data name="Total lent" xml:space="preserve"><value>Total prestado</value></data>
   <data name="Payments received" xml:space="preserve"><value>Pagos recibidos</value></data>
+  <data name="The selected category is no longer available. Showing all categories." xml:space="preserve"><value>La categoría seleccionada ya no está disponible. Se muestran todas las categorías.</value></data>
+  <data name="Edit selected" xml:space="preserve"><value>Editar seleccionados</value></data>
+  <data name="Select all shown transactions" xml:space="preserve"><value>Seleccionar todos los movimientos mostrados</value></data>
+  <data name="Select transaction {0}" xml:space="preserve"><value>Seleccionar movimiento {0}</value></data>
+  <data name="Filter category" xml:space="preserve"><value>Filtrar categoría</value></data>
+  <data name="Select between 1 and 1,000 transactions." xml:space="preserve"><value>Seleccione entre 1 y 1.000 movimientos.</value></data>
+  <data name="Choose at least one change." xml:space="preserve"><value>Seleccione al menos un cambio.</value></data>
+  <data name="Enter a date between 1900 and 2199." xml:space="preserve"><value>Ingrese una fecha entre 1900 y 2199.</value></data>
+  <data name="Updated {0} transactions." xml:space="preserve"><value>Se actualizaron {0} movimientos.</value></data>
+  <data name="Deleted {0} transactions." xml:space="preserve"><value>Se eliminaron {0} movimientos.</value></data>
+  <data name="Bulk edit expenses" xml:space="preserve"><value>Editar gastos en lote</value></data>
+  <data name="Bulk edit incomes" xml:space="preserve"><value>Editar ingresos en lote</value></data>
+  <data name="Selected transactions: {0}" xml:space="preserve"><value>Movimientos seleccionados: {0}</value></data>
+  <data name="Empty fields keep their existing values. All selected transactions are updated together." xml:space="preserve"><value>Los campos vacíos conservan sus valores actuales. Todos los movimientos seleccionados se actualizan juntos.</value></data>
+  <data name="Keep existing" xml:space="preserve"><value>Conservar actual</value></data>
+  <data name="Change payment details" xml:space="preserve"><value>Cambiar datos de pago</value></data>
+  <data name="Payment changes use the selected account or card, not the old one. Currency must match every selected transaction." xml:space="preserve"><value>Los cambios de pago usan la cuenta o tarjeta seleccionada, no la anterior. La moneda debe coincidir con todos los movimientos seleccionados.</value></data>
+  <data name="Apply changes" xml:space="preserve"><value>Aplicar cambios</value></data>
+  <data name="Delete all selected transactions?" xml:space="preserve"><value>¿Eliminar todos los movimientos seleccionados?</value></data>
+  <data name="Delete selected" xml:space="preserve"><value>Eliminar seleccionados</value></data>
+  <data name="Total spent in selected period" xml:space="preserve"><value>Total gastado en el período seleccionado</value></data>
+  <data name="Total spent" xml:space="preserve"><value>Total gastado</value></data>
+  <data name="Upcoming credit card payments" xml:space="preserve"><value>Próximos pagos de tarjetas de crédito</value></data>
+  <data name="Includes future statements from recorded charges. Overdue amounts are included in the next payment." xml:space="preserve"><value>Incluye estados de cuenta futuros de cargos registrados. Los montos vencidos se incluyen en el próximo pago.</value></data>
+  <data name="How your total value is calculated" xml:space="preserve"><value>Cómo se calcula su valor total</value></data>
+  <data name="Uninvested institution cash" xml:space="preserve"><value>Efectivo no invertido en instituciones</value></data>
+  <data name="Investment plans: principal + accrued returns" xml:space="preserve"><value>Planes de inversión: capital + rendimientos acumulados</value></data>
+  <data name="Stocks: quantity × current price" xml:space="preserve"><value>Acciones: cantidad × precio actual</value></data>
+  <data name="Total value includes both plans and stocks, plus uninvested cash. Future plans are excluded; returns stop at maturity. Current exchange rates are used." xml:space="preserve"><value>El valor total incluye planes y acciones, más efectivo no invertido. Se excluyen planes futuros; los rendimientos terminan al vencimiento. Se usan tipos de cambio actuales.</value></data>
+  <data name="Stock prices are the last entered or refreshed prices, not a live feed. Institution cash must exclude amounts already placed in plans or stocks." xml:space="preserve"><value>Los precios de acciones son los últimos ingresados o actualizados, no una cotización en vivo. El efectivo de la institución debe excluir montos ya colocados en planes o acciones.</value></data>
+  <data name="Planned expense list" xml:space="preserve"><value>Lista de gastos planificados</value></data>
+  <data name="Planned incomes" xml:space="preserve"><value>Ingresos planificados</value></data>
+  <data name="Planned income" xml:space="preserve"><value>Ingreso planificado</value></data>
+  <data name="Add planned income" xml:space="preserve"><value>Agregar ingreso planificado</value></data>
+  <data name="Enter a month between 1900 and 2199." xml:space="preserve"><value>Ingrese un mes entre 1900 y 2199.</value></data>
+  <data name="Income plans are monthly targets, not transactions. They do not change balances or count as expected payments." xml:space="preserve"><value>Los planes de ingreso son metas mensuales, no movimientos. No cambian saldos ni cuentan como pagos esperados.</value></data>
+  <data name="Planned income vs. received" xml:space="preserve"><value>Ingresos planificados vs. recibidos</value></data>
+  <data name="Planned income list" xml:space="preserve"><value>Lista de ingresos planificados</value></data>
 </root>

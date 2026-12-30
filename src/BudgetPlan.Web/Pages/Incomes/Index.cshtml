@@ -6,21 +6,25 @@
 <a asp-page="Edit" class="btn btn-primary mb-3">@L["Add income"]</a>
 <a asp-page="/Import" asp-route-kind="incomes" class="btn btn-outline-primary mb-3">@L["Import incomes"]</a>
 
-<form method="get" class="row g-2 align-items-end mb-3">
+<form method="get" class="row g-2 align-items-end mb-3" data-month-filter>
     <div class="col-sm-3">
         <label class="form-label" for="month">@L["Month"]</label>
-        <input class="form-control" type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" />
+        <input class="form-control" type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" data-auto-month />
     </div>
-    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+    <noscript><button class="btn btn-outline-secondary">@L["Show"]</button></noscript>
 </form>
 
+<form method="get" asp-page="Bulk" id="bulk-select" class="mb-3">
+    <button class="btn btn-outline-primary">@L["Edit selected"]</button>
+</form>
 <div class="table-responsive">
     <table class="table">
-        <thead><tr><th>@L["Date"]</th><th>@L["Description"]</th><th>@L["Type"]</th><th>@L["Status"]</th><th>@L["Bank account"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+        <thead><tr><th><input type="checkbox" class="form-check-input" data-select-all="bulk-select" aria-label="@L["Select all shown transactions"]" /></th><th>@L["Date"]</th><th>@L["Description"]</th><th>@L["Type"]</th><th>@L["Status"]</th><th>@L["Bank account"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
         <tbody>
             @foreach (var i in Model.Items)
             {
                 <tr>
+                    <td><input type="checkbox" name="Ids" value="@i.Id" form="bulk-select" class="form-check-input" aria-label="@L["Select transaction {0}", i.Description]" /></td>
                     <td>@Fmt.Date(i.Date)</td>
                     <td>@i.Description</td>
                     <td>@L[i.Type.ToString()]</td>
@@ -44,7 +48,7 @@
         </tbody>
         <tfoot>
             <tr>
-                <th colspan="5">@L["Total"]</th>
+                <th colspan="6">@L["Total"]</th>
                 <th class="amount">@Fmt.Money(Model.Items.Sum(i => Model.Rates.ToBase(i.Amount, i.Currency)), Model.Rates.Base)</th>
                 <th></th>
             </tr>

@@ -22,8 +22,18 @@ public class IndexModel(AppDbContext db) : AppPageModel(db)
 
     public async Task OnGetAsync()
     {
+        var filter = await SavedFilters("reports");
+        if (!Request.Query.ContainsKey(nameof(Month))) Month = filter.Month.ToString("yyyy-MM");
+        if (!Request.Query.ContainsKey(nameof(Months))) Months = filter.Months;
+        if (!Request.Query.ContainsKey(nameof(CategoryId))) CategoryId = filter.CategoryId;
+        CategoryId = await ValidFilterCategory(CategoryId);
         LastMonth = Fmt.ParseMonth(Month);
         Months = Math.Clamp(Months, 1, 36);
+        Month = LastMonth.ToString("yyyy-MM");
+        filter.Month = LastMonth;
+        filter.Months = Months;
+        filter.CategoryId = CategoryId;
+        await Db.SaveChangesAsync();
         Columns = Enumerable.Range(0, Months).Select(i => LastMonth.AddMonths(i + 1 - Months)).ToArray();
         Series = await Queries.Monthly(LastMonth, Months, CategoryId);
         Currency = (await Queries.Rates()).Base;

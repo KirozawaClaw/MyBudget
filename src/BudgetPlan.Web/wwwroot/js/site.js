@@ -5,6 +5,23 @@ document.addEventListener('submit', e => {
 });
 
 // Charts described by a JSON block next to a canvas.
+document.querySelectorAll('[data-auto-month]').forEach(input => {
+    input.addEventListener('change', () => {
+        if (!input.value || !input.validity.valid) return;
+        const category = input.form.querySelector('select[name="CategoryId"]');
+        if (category) category.value = input.form.querySelector('[name="AppliedCategoryId"]').value;
+        input.form.requestSubmit();
+    });
+});
+
+document.querySelectorAll('[data-select-all]').forEach(input => {
+    input.addEventListener('change', () => {
+        Array.from(document.getElementById(input.dataset.selectAll).elements).filter(item => item.name === 'Ids').forEach(item => {
+            item.checked = input.checked;
+        });
+    });
+});
+
 if (window.Chart) {
     const colors = ['#2c7658', '#a8cfaa', '#d1ae77', '#82aab0', '#9c9abd', '#d99582', '#84b798', '#d8c38b', '#a6b8aa', '#7b9c9a'];
     document.querySelectorAll('.chart-box').forEach(box => {
@@ -17,6 +34,8 @@ if (window.Chart) {
                 datasets: chart.series.map((s, i) => ({
                     label: s.label,
                     data: s.data,
+                    type: s.type || chart.type,
+                    stack: s.stack || (chart.stacked ? 'amounts' : undefined),
                     backgroundColor: doughnut ? colors : colors[i % colors.length],
                     borderColor: doughnut ? '#fff' : colors[i % colors.length],
                     borderWidth: doughnut ? 3 : 2,

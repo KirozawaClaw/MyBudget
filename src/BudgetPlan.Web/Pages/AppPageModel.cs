@@ -30,6 +30,23 @@ public abstract class AppPageModel(AppDbContext db) : PageModel
 
     protected void Error(string key, params object[] args) => ModelState.AddModelError("", L[key, args]);
 
+    protected async Task<SavedFilter> SavedFilters(string page)
+    {
+        var filter = await Db.SavedFilters.SingleOrDefaultAsync(f => f.Page == page);
+        if (filter is not null) return filter;
+        filter = new SavedFilter { Page = page, Month = Billing.FirstOfMonth(Today) };
+        Db.SavedFilters.Add(filter);
+        return filter;
+    }
+
+    protected async Task<int?> ValidFilterCategory(int? categoryId)
+    {
+        if (categoryId is null || await Db.Categories.AnyAsync(c => c.Id == categoryId)) return categoryId;
+        Error("The selected category is no longer available. Showing all categories.");
+        ModelState.Remove("CategoryId");
+        return null;
+    }
+
     public async Task<List<SelectListItem>> CurrencyOptions() =>
         (await Queries.Rates()).Currencies.Select(c => new SelectListItem(c, c)).ToList();
 

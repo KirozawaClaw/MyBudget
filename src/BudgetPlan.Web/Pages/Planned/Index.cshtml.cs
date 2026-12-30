@@ -18,7 +18,12 @@ public class IndexModel(AppDbContext db) : AppPageModel(db)
 
     public async Task OnGetAsync()
     {
+        var filter = await SavedFilters("planned");
+        if (!Request.Query.ContainsKey(nameof(Month))) Month = filter.Month.ToString("yyyy-MM");
         SelectedMonth = Fmt.ParseMonth(Month);
+        Month = SelectedMonth.ToString("yyyy-MM");
+        filter.Month = SelectedMonth;
+        await Db.SaveChangesAsync();
         var month = SelectedMonth;
         Items = await Db.PlannedExpenses.Include(p => p.Category).Where(p => p.Month == month)
             .OrderBy(p => p.Name).ToListAsync();

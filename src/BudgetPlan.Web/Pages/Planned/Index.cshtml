@@ -22,26 +22,6 @@
     </form>
 }
 
-<table class="table">
-    <thead><tr><th>@L["Name"]</th><th>@L["Category"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
-    <tbody>
-        @foreach (var p in Model.Items)
-        {
-            <tr>
-                <td>@p.Name</td>
-                <td>@CategoryNames.Display(p.Category!.Name, L)</td>
-                <td class="amount">@Fmt.Money(p.Amount, p.Currency)</td>
-                <td class="text-end">
-                    <a asp-page="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
-                    <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" asp-route-Month="@month" class="d-inline" data-confirm="@L["Delete this record?"]">
-                        <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
-                    </form>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
 <h2 class="h4">@L["Planned vs. actual"]</h2>
 <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Planned vs. actual"]} ({Model.Currency})", "bar",
     Model.Comparison.Select(c => CategoryNames.Display(c.Category, L)).ToArray(),
@@ -70,6 +50,27 @@
             <th class="amount">@Fmt.Money(Model.Comparison.Sum(c => c.Difference), Model.Currency)</th>
         </tr>
     </tfoot>
+</table>
+
+<h2 class="h4">@L["Planned expense list"]</h2>
+<table class="table">
+    <thead><tr><th>@L["Name"]</th><th>@L["Category"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var p in Model.Items)
+        {
+            <tr>
+                <td>@p.Name</td>
+                <td>@CategoryNames.Display(p.Category!.Name, L)</td>
+                <td class="amount">@Fmt.Money(p.Amount, p.Currency)</td>
+                <td class="text-end">
+                    <a asp-page="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                    <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" asp-route-Month="@month" class="d-inline" data-confirm="@L["Delete this record?"]">
+                        <button class="btn btn-sm btn-outline-danger">@L["Delete"]</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
 </table>
 
 @section Scripts {

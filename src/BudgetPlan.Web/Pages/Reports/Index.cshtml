@@ -1,8 +1,12 @@
 @page
 @model BudgetPlan.Web.Pages.Reports.IndexModel
-@{ ViewData["Title"] = L["Expenses by month"]; }
+@{
+    ViewData["Title"] = L["Expenses by month"];
+    var totals = Model.Columns.Select((_, index) => Model.Series.Sum(s => s.Amounts[index])).ToArray();
+}
 
 <h1>@L["Expenses by month"]</h1>
+<div asp-validation-summary="All" class="text-danger" role="alert"></div>
 <form method="get" class="row g-2 align-items-end mb-3">
     <div class="col-sm-3">
         <label class="form-label" for="month">@L["Ending month"]</label>
@@ -26,9 +30,11 @@
     <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
 </form>
 
+<p class="fs-5">@L["Total spent in selected period"]: <strong>@Fmt.Money(totals.Sum(), Model.Currency)</strong></p>
 <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Expenses by month"]} ({Model.Currency})", "bar",
     Model.Columns.Select(Fmt.Month).ToArray(),
-    Model.Series.Select(s => new BudgetPlan.Web.Pages.ChartSeries(CategoryNames.Display(s.Category, L), s.Amounts)).ToArray(), true)' />
+    Model.Series.Select(s => new BudgetPlan.Web.Pages.ChartSeries(CategoryNames.Display(s.Category, L), s.Amounts))
+        .Append(new(L["Total spent"], totals, "line", "total")).ToArray(), true)' />
 
 <div class="table-responsive">
     <table class="table table-sm">

@@ -134,6 +134,31 @@ cannot be removed. Deleting a user permanently deletes all of that user's budget
 3. **Planned:** enter the month's expected expenses (they can be copied from the previous month).
 4. Record expenses and incomes.
 
+### Filters and bulk editing
+
+Month filters (expenses, incomes, planned expenses/incomes and savings), and the report month/range/category
+filters are saved to your account and restored across browsers and devices. Expense category filters are saved
+too; select **All categories** and press **Filter category** to clear one. A deleted category is cleared with a warning.
+Changing the month on Expenses or Incomes loads that month automatically. The expense filter button applies
+only category changes; changing the month retains the last applied category rather than an unsubmitted selection.
+
+Select transaction checkboxes, then **Edit selected** to change expense categories, dates or payment details,
+or income types, dates or received status. Empty fields keep existing values. Check **Change payment details**
+to replace the payment method and linked account/card on all selected expenses; currencies must match.
+You can also delete the selected transactions after confirmation. Updates and deletes are all-or-nothing and
+update account balances; bulk expense deletion also reverses repayments for any shared expenses.
+Selection applies only to the transactions shown, with a maximum of 1,000 per batch.
+
+**Reports** includes a separate total-spent line (not added into the category stacks) and the total for the
+selected period. Amounts use your own share of expenses and current exchange rates.
+
+### Planned incomes
+
+Open **Planned incomes** to add monthly income targets by type and currency, and compare them with income
+actually received that month. These plans do not create transactions, change account balances, or add to the
+dashboard's expected-income projection. Record expected payments separately in Incomes, and mark them
+received when paid. Planned income and expense charts appear above their editable lists.
+
 ### Import transactions
 
 Choose **Import** on the expenses or incomes page. Upload a UTF-8 CSV file or paste CSV text or tab-separated
@@ -179,6 +204,8 @@ ordinary import may be flagged as a possible match for a shared expense.
 **Card billing.** A card has a billing start day and a payment day. A charge is due on the first payment day after
 its billing period closes. With a period from the 15th to the 14th, paid on the 1st, a purchase up to 14 February is
 due 1 March and one from 15 February is due 1 April. Card payments settle the oldest statement first.
+The dashboard lists the next payment and later outstanding statements from already recorded charges.
+Overdue balances are included in the next payment; unknown future purchases are not estimated.
 
 **Money you can spend until the next card payment** (the earliest next payment date among your cards, or the end
 of the month without cards):
@@ -218,6 +245,9 @@ Both charts use your main currency at current exchange rates and exclude your ow
 
 **Investments.** An institution's balance is the money *not* placed in plans or stocks. Plans earn simple or monthly
 compound interest until the end of their term. The history chart gets one point on each day you open the page.
+The page breaks total value into uninvested institution cash + active plans (principal and accrued returns) +
+stocks (quantity times last entered/refreshed price), all converted at current exchange rates. Future plans
+are excluded, and plans stop earning at maturity. Prices are not a live feed.
 
 **Currencies.** Totals, including past months, are converted with the current exchange rates.
 Money fields show grouped values and the selected currency when not being edited; enter decimals with a dot.

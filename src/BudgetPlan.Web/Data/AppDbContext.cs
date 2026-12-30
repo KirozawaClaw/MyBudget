@@ -32,6 +32,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
     public DbSet<Repayment> Repayments => Set<Repayment>();
     public DbSet<Income> Incomes => Set<Income>();
     public DbSet<PlannedExpense> PlannedExpenses => Set<PlannedExpense>();
+    public DbSet<PlannedIncome> PlannedIncomes => Set<PlannedIncome>();
+    public DbSet<SavedFilter> SavedFilters => Set<SavedFilter>();
     public DbSet<ExchangeRate> ExchangeRates => Set<ExchangeRate>();
     public DbSet<Institution> Institutions => Set<Institution>();
     public DbSet<InvestmentPlan> InvestmentPlans => Set<InvestmentPlan>();
@@ -53,6 +55,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         Owned<Repayment>(b);
         Owned<Income>(b);
         Owned<PlannedExpense>(b);
+        Owned<PlannedIncome>(b);
+        Owned<SavedFilter>(b);
         Owned<ExchangeRate>(b);
         Owned<Institution>(b);
         Owned<InvestmentPlan>(b);
@@ -75,6 +79,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, ICurrentUser c
         b.Entity<Repayment>().HasOne(x => x.BankAccount).WithMany().OnDelete(DeleteBehavior.SetNull);
 
         b.Entity<ExchangeRate>().HasIndex(x => new { x.UserId, x.Code }).IsUnique();
+        b.Entity<SavedFilter>().HasIndex(x => new { x.UserId, x.Page }).IsUnique();
         b.Entity<InvestmentSnapshot>().HasIndex(x => new { x.UserId, x.Date }).IsUnique();
     }
 

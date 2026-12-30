@@ -524,6 +524,40 @@ namespace BudgetPlan.Web.Data.Migrations
                     b.ToTable("PlannedExpenses");
                 });
 
+            modelBuilder.Entity("BudgetPlan.Web.Models.PlannedIncome", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("PlannedIncomes");
+                });
+
             modelBuilder.Entity("BudgetPlan.Web.Models.Repayment", b =>
                 {
                     b.Property<int>("Id")
@@ -555,6 +589,39 @@ namespace BudgetPlan.Web.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Repayments");
+                });
+
+            modelBuilder.Entity("BudgetPlan.Web.Models.SavedFilter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Month")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Months")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Page")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "Page")
+                        .IsUnique();
+
+                    b.ToTable("SavedFilters");
                 });
 
             modelBuilder.Entity("BudgetPlan.Web.Models.SavingsActivity", b =>
@@ -979,6 +1046,15 @@ namespace BudgetPlan.Web.Data.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("BudgetPlan.Web.Models.PlannedIncome", b =>
+                {
+                    b.HasOne("BudgetPlan.Web.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BudgetPlan.Web.Models.Repayment", b =>
                 {
                     b.HasOne("BudgetPlan.Web.Models.BankAccount", "BankAccount")
@@ -1001,6 +1077,15 @@ namespace BudgetPlan.Web.Data.Migrations
                     b.Navigation("BankAccount");
 
                     b.Navigation("LoanShare");
+                });
+
+            modelBuilder.Entity("BudgetPlan.Web.Models.SavedFilter", b =>
+                {
+                    b.HasOne("BudgetPlan.Web.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("BudgetPlan.Web.Models.SavingsActivity", b =>

@@ -1,0 +1,35 @@
+@page
+@model BudgetPlan.Web.Pages.PlannedIncomes.IndexModel
+@{ ViewData["Title"] = L["Planned incomes"]; var month = Model.SelectedMonth.ToString("yyyy-MM"); }
+<h1>@ViewData["Title"] · @Fmt.Month(Model.SelectedMonth)</h1>
+<p class="text-muted">@L["Income plans are monthly targets, not transactions. They do not change balances or count as expected payments."]</p>
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-sm-3"><label for="month" class="form-label">@L["Month"]</label><input type="month" id="month" name="Month" value="@month" class="form-control" /></div>
+    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Show"]</button></div>
+</form>
+<a asp-page="Edit" asp-route-month="@month" class="btn btn-primary mb-3">@L["Add planned income"]</a>
+<partial name="_Chart" model='new ChartData($"{L["Planned income vs. received"]} ({Model.Currency})", "bar",
+    Model.Comparison.Select(c => L[c.Type.ToString()].Value).Append(L["Total"].Value).ToArray(),
+    [
+        new(L["Planned"], Model.Comparison.Select(c => c.Planned).Append(Model.Comparison.Sum(c => c.Planned)).ToArray()),
+        new(L["Received"], Model.Comparison.Select(c => c.Received).Append(Model.Comparison.Sum(c => c.Received)).ToArray())
+    ])' />
+<div class="table-responsive mb-4">
+    <table class="table">
+        <thead><tr><th>@L["Type"]</th><th class="amount">@L["Planned"]</th><th class="amount">@L["Received"]</th><th class="amount">@L["Difference"]</th></tr></thead>
+        <tbody>@foreach (var c in Model.Comparison) { <tr><td>@L[c.Type.ToString()]</td><td class="amount">@Fmt.Money(c.Planned, Model.Currency)</td><td class="amount">@Fmt.Money(c.Received, Model.Currency)</td><td class="amount">@Fmt.Money(c.Received - c.Planned, Model.Currency)</td></tr> }</tbody>
+    </table>
+</div>
+<h2 class="h4">@L["Planned income list"]</h2>
+<div class="table-responsive">
+    <table class="table">
+        <thead><tr><th>@L["Name"]</th><th>@L["Type"]</th><th class="amount">@L["Amount"]</th><th></th></tr></thead>
+        <tbody>@foreach (var p in Model.Items) {
+            <tr><td>@p.Name</td><td>@L[p.Type.ToString()]</td><td class="amount">@Fmt.Money(p.Amount, p.Currency)</td><td class="text-end">
+                <a asp-page="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary">@L["Edit"]</a>
+                <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id" asp-route-Month="@month" class="d-inline" data-confirm="@L["Delete this record?"]"><button class="btn btn-sm btn-outline-danger">@L["Delete"]</button></form>
+            </td></tr>
+        }</tbody>
+    </table>
+</div>
+@section Scripts { <script src="~/lib/chartjs/chart.umd.js"></script> }
