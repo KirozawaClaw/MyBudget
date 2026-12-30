@@ -24,26 +24,71 @@ dotnet BudgetPlan.Web.dll --urls http://0.0.0.0:5000
 
 ### Docker Compose
 
-Install Docker with the Compose plugin, then from the repository root run:
+Compose uses a prebuilt image from **GitHub Container Registry**:
+`ghcr.io/kirozawaclaw/mybudget:main`. The image supports Linux AMD64 and ARM64, including Debian.
+Your server does not download source code or build the application.
 
-```powershell
-$env:Admin__Email = "admin@example.com"
-$env:Admin__Password = "use-a-long-unique-secret"
-docker compose -f docker-composer.yml up --build -d
+#### First publication (repository owner)
+
+1. Push the application, Dockerfile and `.github/workflows/publish-image.yml` to `main`.
+2. Enable GitHub Actions and allow this workflow to publish packages. It uses GitHub's automatic
+   `GITHUB_TOKEN`; no manually configured token or repository secret is needed.
+3. Wait for **Publish container image** to succeed in the repository's Actions tab. You can also run it manually
+   on `main`.
+4. In your GitHub account's **Packages**, open **mybudget → Package settings → Change visibility → Public**.
+   New packages may be private initially. Making the image public exposes its application binaries to anyone.
+
+**The image must be published and public before token-free deployment will work.** Merely adding the workflow
+does not publish it. If you keep the package private, the server still needs registry authentication.
+
+#### Launch on Debian
+
+Install Docker Engine and the Compose plugin. Copy only `docker-composer.yml` to your deployment directory:
+
+```bash
+export Admin__Email='admin@example.com'
+export Admin__Password='use-a-long-unique-secret'
+docker compose -f docker-composer.yml up -d --pull always
 ```
 
-Open http://localhost:5000. The port is bound to the host's loopback interface by default. After the first
-successful startup, remove the bootstrap variables and recreate the container so they are not retained there:
+No GitHub token is required to pull a public image. Open http://localhost:5000 on the host.
+The port is bound to the host's loopback interface by default; use an HTTPS reverse proxy for remote access.
+After the first successful startup, remove the bootstrap variables and recreate the container:
 
-```powershell
-Remove-Item Env:\Admin__Email, Env:\Admin__Password
+```bash
+unset Admin__Email Admin__Password
 docker compose -f docker-composer.yml up -d
 ```
 
+For PowerShell, use `$env:Admin__Email` and `$env:Admin__Password` instead of `export`,
+and `Remove-Item Env:\Admin__Email, Env:\Admin__Password` instead of `unset`.
+
+#### Main updates and releases
+
+Pushes to `main` publish the `main` image. Pushing a Git tag publishes an image tag with the same name
+(Docker-invalid characters are sanitized by the workflow). For example, after publishing a `v1.0.0` Git tag:
+
+```bash
+export BUDGETPLAN_TAG=v1.0.0
+docker compose -f docker-composer.yml up -d --pull always
+```
+
+Use `BUDGETPLAN_TAG=main` to return to main. Prefer a fixed release tag for stable deployments; a nonexistent
+or unpublished image tag fails the pull. Unpushed local changes are not included in published images.
+
 The named `budgetplan-data` volume contains the SQLite database **and** sign-in keys. It survives container
 recreation. Stop the application and back up the entire volume using your Docker host's volume backup procedure;
-keep the backup private. Do not remove the volume if you want to keep your data. Use environment variables for
-secrets rather than placing them in files copied into the image.
+keep the backup private. Do not remove the volume if you want to keep your data.
+
+For local development without GHCR, run these commands from the repository root:
+
+```bash
+docker build -t ghcr.io/kirozawaclaw/mybudget:local .
+export BUDGETPLAN_TAG=local
+docker compose -f docker-composer.yml up -d --pull never
+```
+
+Neither this local build nor public-image deployment needs a GitHub token.
 
 ## Configuration
 
