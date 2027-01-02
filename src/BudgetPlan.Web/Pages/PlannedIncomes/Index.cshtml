@@ -4,8 +4,8 @@
 <h1>@ViewData["Title"] · @Fmt.Month(Model.SelectedMonth)</h1>
 <p class="text-muted">@L["Income plans are monthly targets, not transactions. They do not change balances or count as expected payments."]</p>
 <form method="get" class="row g-2 align-items-end mb-3">
-    <div class="col-sm-3"><label for="month" class="form-label">@L["Month"]</label><input type="month" id="month" name="Month" value="@month" class="form-control" /></div>
-    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Show"]</button></div>
+    <div class="col-sm-3"><label for="month" class="form-label">@L["Month"]</label><input type="month" id="month" name="Month" value="@month" class="form-control" data-auto-month /></div>
+    <noscript><button class="btn btn-outline-secondary">@L["Show"]</button></noscript>
 </form>
 <a asp-page="Edit" asp-route-month="@month" class="btn btn-primary mb-3">@L["Add planned income"]</a>
 <partial name="_Chart" model='new ChartData($"{L["Planned income vs. received"]} ({Model.Currency})", "bar",

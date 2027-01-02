@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -720,6 +721,21 @@ public class AppTests
 
         await Save(client, "/?handler=Goal", ("percent", "50"));
         await AssertRows(("Monthly spending limit", "500.00"), ("Still free to spend", "100.00"));
+
+        // Card purchases from earlier months count when they are due this month or later.
+        var month = DateOnly.ParseExact(Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        foreach (var (amount, dueMonths) in new[] { (11m, -1), (20m, 0), (30m, 1), (40m, 2) })
+        {
+            var description = $"Card {amount}";
+            await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", amount.ToString(CultureInfo.InvariantCulture)),
+                ("Input.Currency", "USD"), ("Input.Description", description), ("Input.CategoryId", category), ("Input.Method", "Cash"));
+            var bought = month.AddDays(-40);
+            var due = month.AddMonths(dueMonths);
+            await app.Query(db => db.Expenses.IgnoreQueryFilters().Where(e => e.Description == description)
+                .ExecuteUpdateAsync(e => e.SetProperty(x => x.Date, bought).SetProperty(x => x.DueDate, due)));
+        }
+        await AssertRows(("Paid this month without credit card", "300.00"), ("Card charges due this month", "20.00"),
+            ("Card charges due in upcoming billing", "70.00"), ("Still free to spend", "10.00"));
         await Post(client, "/", "/?handler=Goal", ("percent", "101"));
         Assert.Equal(50, await app.Query(db => db.Users.Where(u => u.Email == "dashboard@example.com")
             .Select(u => u.SavingsGoalPercent).SingleAsync()));

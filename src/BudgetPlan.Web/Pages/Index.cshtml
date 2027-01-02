@@ -84,7 +84,9 @@
                     <tr><td>@L["Salary"]</td><td class="amount">@Money(plan.Salary)</td></tr>
                     <tr><td>@L["Savings goal ({0}%)", plan.GoalPercent]</td><td class="amount">− @Money(plan.SavingsGoal)</td></tr>
                     <tr class="monthly-total"><td>@L["Monthly spending limit"]</td><td class="amount">@FromSalary(plan.SpendingLimit)</td></tr>
-                    <tr><td>@L["Spent so far"]</td><td class="amount">− @Money(plan.Spent)</td></tr>
+                    <tr><td>@L["Paid this month without credit card"]</td><td class="amount">− @Money(plan.PaidDirectly)</td></tr>
+                    <tr><td>@L["Card charges due this month"]</td><td class="amount">− @Money(plan.CardDueThisMonth)</td></tr>
+                    <tr><td>@L["Card charges due in upcoming billing"]</td><td class="amount">− @Money(plan.CardDueLater)</td></tr>
                     <tr><td>@L["Planned expenses still to pay"]</td><td class="amount">− @Money(plan.UnpaidPlanned)</td></tr>
                     <tr class="monthly-total"><td>@L["Still free to spend"]</td><td class="amount @(hasSalary && plan.FreeToSpend < 0 ? "text-danger" : "")">@FromSalary(plan.FreeToSpend)</td></tr>
                 </tbody>

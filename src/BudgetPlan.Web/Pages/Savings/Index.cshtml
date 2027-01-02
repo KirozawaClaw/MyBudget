@@ -15,9 +15,9 @@
 <form method="get" class="row g-2 align-items-end mb-3">
     <div class="col-sm-3">
         <label class="form-label" for="month">@L["Month"]</label>
-        <input type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" class="form-control" />
+        <input type="month" id="month" name="Month" value="@Model.SelectedMonth.ToString("yyyy-MM")" class="form-control" data-auto-month />
     </div>
-    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Filter"]</button></div>
+    <noscript><button class="btn btn-outline-secondary">@L["Filter"]</button></noscript>
 </form>
 <div class="row g-3 mb-4">
     <div class="col-lg-5">

@@ -368,7 +368,9 @@
   <data name="How much you can spend" xml:space="preserve"><value>Cuánto puede gastar</value></data>
   <data name="How much you can save" xml:space="preserve"><value>Cuánto puede ahorrar</value></data>
   <data name="Savings goal ({0}%)" xml:space="preserve"><value>Meta de ahorro ({0}%)</value></data>
-  <data name="Spent so far" xml:space="preserve"><value>Gastado hasta ahora</value></data>
+  <data name="Paid this month without credit card" xml:space="preserve"><value>Pagado este mes sin tarjeta de crédito</value></data>
+  <data name="Card charges due this month" xml:space="preserve"><value>Cargos de tarjeta a pagar este mes</value></data>
+  <data name="Card charges due in upcoming billing" xml:space="preserve"><value>Cargos de tarjeta en próximos cortes</value></data>
   <data name="Planned expenses still to pay" xml:space="preserve"><value>Gastos planificados por pagar</value></data>
   <data name="Planned salary: {0}. Received: {1}. Pending: {2}. The higher of planned or recorded salary is used." xml:space="preserve"><value>Salario planificado: {0}. Recibido: {1}. Pendiente: {2}. Se usa el mayor entre el salario planificado y el registrado.</value></data>
   <data name="Other income this month (not included): {0}" xml:space="preserve"><value>Otros ingresos del mes (no incluidos): {0}</value></data>

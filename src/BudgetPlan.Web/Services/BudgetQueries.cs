@@ -13,7 +13,6 @@ public record Summary(
     IReadOnlyList<CardDue> Cards,
     decimal UnpaidPlanned,
     decimal ExpectedBeforePayment,
-    decimal SpentThisMonth,
     decimal IncomeThisMonth,
     decimal LentOutstanding)
 {
@@ -31,10 +30,13 @@ public record MonthPlan(
     decimal RecordedSalary,
     decimal ReceivedSalary,
     decimal OtherIncome,
-    decimal Spent,
+    decimal PaidDirectly,
+    decimal CardDueThisMonth,
+    decimal CardDueLater,
     decimal UnpaidPlanned,
     int DaysLeft)
 {
+    public decimal Spent => PaidDirectly + CardDueThisMonth + CardDueLater;
     /// <summary>Partial pay checks must not shrink the month, and a higher actual salary counts.</summary>
     public decimal Salary => Math.Max(PlannedSalary, RecordedSalary);
     public decimal PendingSalary => RecordedSalary - ReceivedSalary;
@@ -87,8 +89,16 @@ public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
             .Where(i => i.Type == IncomeType.Salary && i.Date >= month && i.Date < to).ToListAsync();
         var recorded = salaries.Sum(i => rates.ToBase(i.Amount, i.Currency));
         var received = salaries.Where(i => i.Received).Sum(i => rates.ToBase(i.Amount, i.Currency));
+
+        // Card purchases count from the payment date: this month's statement and every upcoming one,
+        // no matter when they were bought.
+        var expenses = await db.Expenses.AsNoTracking().Include(e => e.Shares)
+            .Where(e => e.Date < to && (e.DueDate == null ? e.Date >= month : e.DueDate >= month)).ToListAsync();
+        decimal Own(Func<Expense, bool> filter) => expenses.Where(filter).Sum(e => rates.ToBase(e.OwnAmount, e.Currency));
+
         return new MonthPlan(goal, planned, recorded, received, summary.IncomeThisMonth - recorded,
-            summary.SpentThisMonth, summary.UnpaidPlanned, DateTime.DaysInMonth(today.Year, today.Month) - today.Day + 1);
+            Own(e => e.DueDate == null), Own(e => e.DueDate < to), Own(e => e.DueDate >= to),
+            summary.UnpaidPlanned, DateTime.DaysInMonth(today.Year, today.Month) - today.Day + 1);
     }
 
     public async Task<SavingsReport> Savings(DateOnly lastMonth, int months)
@@ -210,7 +220,6 @@ public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
             cards,
             unpaid,
             expected,
-            comparison.Sum(c => c.Actual),
             incomes.Sum(i => rates.ToBase(i.Amount, i.Currency)),
             shares.Sum(s => rates.ToBase(s.Outstanding, s.Expense!.Currency)))
         {

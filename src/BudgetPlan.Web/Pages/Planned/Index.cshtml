@@ -9,9 +9,9 @@
 <form method="get" class="row g-2 align-items-end mb-3">
     <div class="col-sm-3">
         <label class="form-label" for="month">@L["Month"]</label>
-        <input class="form-control" type="month" id="month" name="Month" value="@month" />
+        <input class="form-control" type="month" id="month" name="Month" value="@month" data-auto-month />
     </div>
-    <div class="col-sm-2"><button class="btn btn-outline-secondary">@L["Show"]</button></div>
+    <noscript><button class="btn btn-outline-secondary">@L["Show"]</button></noscript>
 </form>
 
 <a asp-page="Edit" asp-route-month="@month" class="btn btn-primary mb-3">@L["Add planned expense"]</a>

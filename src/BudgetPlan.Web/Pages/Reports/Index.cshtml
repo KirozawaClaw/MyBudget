@@ -10,7 +10,8 @@
 <form method="get" class="row g-2 align-items-end mb-3">
     <div class="col-sm-3">
         <label class="form-label" for="month">@L["Ending month"]</label>
-        <input class="form-control" type="month" id="month" name="Month" value="@Model.LastMonth.ToString("yyyy-MM")" />
+        <input class="form-control" type="month" id="month" name="Month" value="@Model.LastMonth.ToString("yyyy-MM")" data-auto-month />
+        <input type="hidden" name="AppliedCategoryId" value="@Model.CategoryId" />
     </div>
     <div class="col-sm-2">
         <label class="form-label" for="months">@L["Months"]</label>

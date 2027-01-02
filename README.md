@@ -139,8 +139,9 @@ cannot be removed. Deleting a user permanently deletes all of that user's budget
 Month filters (expenses, incomes, planned expenses/incomes and savings), and the report month/range/category
 filters are saved to your account and restored across browsers and devices. Expense category filters are saved
 too; select **All categories** and press **Filter category** to clear one. A deleted category is cleared with a warning.
-Changing the month on Expenses or Incomes loads that month automatically. The expense filter button applies
-only category changes; changing the month retains the last applied category rather than an unsubmitted selection.
+Changing the month on any of these pages loads that month automatically. On Expenses and Reports, the filter
+button applies the other changes; changing the month retains the last applied category rather than an
+unsubmitted selection.
 
 Select transaction checkboxes, then **Edit selected** to change expense categories, dates or payment details,
 or income types, dates or received status. Empty fields keep existing values. Check **Change payment details**
@@ -237,14 +238,16 @@ spending limit, what is still free to spend (with a per-day figure) and your pro
 
 - Spending limit = salary − savings goal. The goal is a percentage of salary (20% by default) that you can
   change on the dashboard.
-- Still free to spend = spending limit − expenses this month − remaining planned expenses (only the unspent
-  part of each category's plan).
-- Projected savings = salary − expenses this month − remaining planned expenses.
+- Still free to spend = spending limit − payments this month without a credit card − credit card charges due
+  this month − card charges due in upcoming billing − remaining planned expenses (only the unspent part of each
+  category's plan).
+- Projected savings = salary − those same payments, card charges and planned expenses.
 
 Salary is the higher of your planned Salary income and the Salary incomes recorded (received or expected) that
-month. Other income types are shown separately and not counted. These are monthly activity figures, not bank
-balances; card purchases count in their purchase month. The dashboard also charts total expenses per month;
-the category breakdown is in **Reports**.
+month. Other income types are shown separately and not counted. Card purchases count by their payment date, not
+their purchase date, even if already paid. Upcoming billing is reserved now and counted again in the month it is
+due. Unpaid card charges from earlier months are not included; they appear in the next card payment. The
+dashboard also charts total expenses per month by purchase date; the category breakdown is in **Reports**.
 
 **Shared payments.** Only your own part counts as your expense. The full amount is charged to the card or account,
 and repayments are added back to the account you choose.
