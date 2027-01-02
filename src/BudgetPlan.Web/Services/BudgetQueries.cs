@@ -15,7 +15,6 @@ public record Summary(
     decimal ExpectedBeforePayment,
     decimal SpentThisMonth,
     decimal IncomeThisMonth,
-    decimal ReceivedThisMonth,
     decimal LentOutstanding)
 {
     public IReadOnlyList<CardDue> FutureCards { get; init; } = [];
@@ -23,11 +22,27 @@ public record Summary(
     public decimal AvailableAfterCards => Cash - CardsDue;
     public decimal AvailableAfterPlanned => AvailableAfterCards - UnpaidPlanned;
     public decimal AvailableWithIncome => AvailableAfterPlanned + ExpectedBeforePayment;
-    public decimal SpentPlusUnpaid => SpentThisMonth + UnpaidPlanned;
-    public decimal IncomeMinusSpent => IncomeThisMonth - SpentThisMonth;
-    public decimal IncomeMinusProjected => IncomeThisMonth - SpentPlusUnpaid;
-    public decimal PendingThisMonth => IncomeThisMonth - ReceivedThisMonth;
-    public decimal ReceivedMinusSpent => ReceivedThisMonth - SpentThisMonth;
+}
+
+/// <summary>How much of this month's salary can be spent and saved.</summary>
+public record MonthPlan(
+    int GoalPercent,
+    decimal PlannedSalary,
+    decimal RecordedSalary,
+    decimal ReceivedSalary,
+    decimal OtherIncome,
+    decimal Spent,
+    decimal UnpaidPlanned,
+    int DaysLeft)
+{
+    /// <summary>Partial pay checks must not shrink the month, and a higher actual salary counts.</summary>
+    public decimal Salary => Math.Max(PlannedSalary, RecordedSalary);
+    public decimal PendingSalary => RecordedSalary - ReceivedSalary;
+    public decimal SavingsGoal => Math.Round(Salary * GoalPercent / 100, 2);
+    public decimal SpendingLimit => Salary - SavingsGoal;
+    public decimal FreeToSpend => SpendingLimit - Spent - UnpaidPlanned;
+    public decimal PerDay => Math.Floor(Math.Max(FreeToSpend, 0) / DaysLeft * 100) / 100;
+    public decimal ProjectedSavings => Salary - Spent - UnpaidPlanned;
 }
 
 public record SavingsMonth(DateOnly Month, decimal Deposits, decimal Withdrawals, decimal Dividends)
@@ -58,6 +73,22 @@ public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
             .Select(type => new IncomeComparison(type,
                 plans.Where(p => p.Type == type).Sum(p => rates.ToBase(p.Amount, p.Currency)),
                 incomes.Where(i => i.Type == type).Sum(i => rates.ToBase(i.Amount, i.Currency)))).ToList();
+    }
+
+    public async Task<MonthPlan> PlanMonth(DateOnly today, Summary summary)
+    {
+        var month = Billing.FirstOfMonth(today);
+        var to = month.AddMonths(1);
+        var rates = await Rates();
+        var goal = await db.Users.AsNoTracking().Where(u => u.Id == currentUser.Id).Select(u => u.SavingsGoalPercent).SingleAsync();
+        var planned = (await db.PlannedIncomes.AsNoTracking().Where(p => p.Month == month && p.Type == IncomeType.Salary).ToListAsync())
+            .Sum(p => rates.ToBase(p.Amount, p.Currency));
+        var salaries = await db.Incomes.AsNoTracking()
+            .Where(i => i.Type == IncomeType.Salary && i.Date >= month && i.Date < to).ToListAsync();
+        var recorded = salaries.Sum(i => rates.ToBase(i.Amount, i.Currency));
+        var received = salaries.Where(i => i.Received).Sum(i => rates.ToBase(i.Amount, i.Currency));
+        return new MonthPlan(goal, planned, recorded, received, summary.IncomeThisMonth - recorded,
+            summary.SpentThisMonth, summary.UnpaidPlanned, DateTime.DaysInMonth(today.Year, today.Month) - today.Day + 1);
     }
 
     public async Task<SavingsReport> Savings(DateOnly lastMonth, int months)
@@ -181,7 +212,6 @@ public class BudgetQueries(AppDbContext db, ICurrentUser currentUser)
             expected,
             comparison.Sum(c => c.Actual),
             incomes.Sum(i => rates.ToBase(i.Amount, i.Currency)),
-            incomes.Where(i => i.Received).Sum(i => rates.ToBase(i.Amount, i.Currency)),
             shares.Sum(s => rates.ToBase(s.Outstanding, s.Expense!.Currency)))
         {
             FutureCards = futureCards.OrderBy(c => c.PaymentDate).ThenBy(c => c.Card.Name).ToList()

@@ -684,31 +684,49 @@ public class AppTests
     }
 
     [Fact]
-    public async Task DashboardSeparatesReceivedIncomeFromMonthlyForecast()
+    public async Task DashboardPlansSpendingAndSavingsFromSalary()
     {
         using var app = new App();
         var client = await Register(app, "dashboard@example.com");
         var category = await app.Query(db => db.Categories.IgnoreQueryFilters().Where(c => c.Name == "Groceries").Select(c => c.Id).SingleAsync());
-        await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", "100"), ("Input.Currency", "USD"),
-            ("Input.Description", "Paid"), ("Input.Type", "Salary"), ("Input.Received", "true"));
-        await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", "200"), ("Input.Currency", "USD"),
-            ("Input.Description", "Pending"), ("Input.Type", "Salary"), ("Input.Received", "false"));
-        await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", "30"), ("Input.Currency", "USD"),
+        await Save(client, "/PlannedIncomes/Edit", ("Input.Month", Month), ("Input.Name", "Pay"),
+            ("Input.Type", "Salary"), ("Input.Amount", "1000"), ("Input.Currency", "USD"));
+        await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", "500"), ("Input.Currency", "USD"),
+            ("Input.Description", "First half"), ("Input.Type", "Salary"), ("Input.Received", "true"));
+        await Save(client, "/Incomes/Edit", ("Input.Date", Today), ("Input.Amount", "90"), ("Input.Currency", "USD"),
+            ("Input.Description", "Bike"), ("Input.Type", "Sale"), ("Input.Received", "true"));
+        await Save(client, "/Expenses/Edit", ("Input.Date", Today), ("Input.Amount", "300"), ("Input.Currency", "USD"),
             ("Input.Description", "Food"), ("Input.CategoryId", category), ("Input.Method", "Cash"));
         await Save(client, "/Planned/Edit", ("Input.Month", Month), ("Input.Name", "Food"),
-            ("Input.Amount", "50"), ("Input.Currency", "USD"), ("Input.CategoryId", category));
-        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
-        foreach (var (label, value) in new[]
+            ("Input.Amount", "400"), ("Input.Currency", "USD"), ("Input.CategoryId", category));
+
+        async Task AssertRows(params (string Label, string Value)[] rows)
         {
-            ("Income received", "100.00"), ("Expenses recorded", "30.00"), ("Received minus expenses", "70.00"),
-            ("Income still pending", "200.00"), ("Planned expenses still remaining", "20.00"),
-            ("Forecast surplus / shortfall", "250.00")
-        })
-            Assert.Matches($""">{Regex.Escape(label)}</td><td[^>]*>{Regex.Escape(value)} USD</td>""", html);
-        Assert.Contains("Monthly activity, not your bank balance.", html);
+            var page = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+            foreach (var (label, value) in rows)
+                Assert.Matches($""">{Regex.Escape(label)}</td><td[^>]*>(− )?{Regex.Escape(value)} USD</td>""", page);
+        }
+
+        await AssertRows(("Salary", "1,000.00"), ("Savings goal (20%)", "200.00"), ("Monthly spending limit", "800.00"),
+            ("Still free to spend", "400.00"), ("Projected savings", "600.00"));
+
+        var html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
+        var charts = Regex.Matches(html, """<script type="application/json">(.*?)</script>""", RegexOptions.Singleline);
+        using var expenses = JsonDocument.Parse(charts[0].Groups[1].Value);
+        var series = expenses.RootElement.GetProperty("series");
+        Assert.Equal(1, series.GetArrayLength());
+        Assert.Equal(300m, series[0].GetProperty("data")[5].GetDecimal());
+        Assert.DoesNotContain("Groceries", html);
+
+        await Save(client, "/?handler=Goal", ("percent", "50"));
+        await AssertRows(("Monthly spending limit", "500.00"), ("Still free to spend", "100.00"));
+        await Post(client, "/", "/?handler=Goal", ("percent", "101"));
+        Assert.Equal(50, await app.Query(db => db.Users.Where(u => u.Email == "dashboard@example.com")
+            .Select(u => u.SavingsGoalPercent).SingleAsync()));
+
         await Post(client, "/", "/Language?returnUrl=%2F", ("culture", "es"));
         html = WebUtility.HtmlDecode(await client.GetStringAsync("/"));
-        Assert.Contains("Ingresos pendientes de recibir", html);
+        Assert.Contains("Cuánto puede ahorrar", html);
         Assert.Contains("Ahorros por mes", html);
     }
 

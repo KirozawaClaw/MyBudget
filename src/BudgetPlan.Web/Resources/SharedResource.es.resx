@@ -190,7 +190,6 @@
   <data name="This category is in use and cannot be removed." xml:space="preserve"><value>Esta categoría está en uso y no se puede quitar.</value></data>
   <data name="This currency is in use and cannot be removed." xml:space="preserve"><value>Esta moneda está en uso y no se puede quitar.</value></data>
   <data name="This institution has plans or stocks. Delete them first." xml:space="preserve"><value>Esta institución tiene planes o acciones. Elimínelos primero.</value></data>
-  <data name="This month" xml:space="preserve"><value>Este mes</value></data>
   <data name="This month already has planned expenses." xml:space="preserve"><value>Este mes ya tiene gastos planificados.</value></data>
   <data name="Total" xml:space="preserve"><value>Total</value></data>
   <data name="Total of my expenses" xml:space="preserve"><value>Total de mis gastos</value></data>
@@ -346,7 +345,6 @@
   <data name="For deposits, money leaves this account. For withdrawals, money enters it. Leave empty for dividends." xml:space="preserve"><value>En los depósitos, el dinero sale de esta cuenta. En los retiros, entra. Déjela vacía para dividendos.</value></data>
   <data name="Track money set aside and dividends separately from income." xml:space="preserve"><value>Registre el dinero ahorrado y los dividendos por separado de los ingresos.</value></data>
   <data name="Add savings activity" xml:space="preserve"><value>Agregar movimiento de ahorro</value></data>
-  <data name="Current savings balance" xml:space="preserve"><value>Saldo actual de ahorros</value></data>
   <data name="All savings accounts, including those excluded from available money." xml:space="preserve"><value>Todas las cuentas de ahorro, incluidas las que no cuentan como dinero disponible.</value></data>
   <data name="Deposits" xml:space="preserve"><value>Depósitos</value></data>
   <data name="Withdrawals" xml:space="preserve"><value>Retiros</value></data>
@@ -355,16 +353,35 @@
   <data name="Net added = deposits - withdrawals + dividends. Only recorded savings activity is included." xml:space="preserve"><value>Aumento neto = depósitos - retiros + dividendos. Solo incluye los movimientos de ahorro registrados.</value></data>
   <data name="No savings activity recorded for this month." xml:space="preserve"><value>No hay movimientos de ahorro registrados para este mes.</value></data>
   <data name="Savings by month" xml:space="preserve"><value>Ahorros por mes</value></data>
-  <data name="Recorded so far" xml:space="preserve"><value>Registrado hasta ahora</value></data>
-  <data name="Income received" xml:space="preserve"><value>Ingresos recibidos</value></data>
-  <data name="Expenses recorded" xml:space="preserve"><value>Gastos registrados</value></data>
-  <data name="Received minus expenses" xml:space="preserve"><value>Ingresos recibidos menos gastos</value></data>
-  <data name="Month-end forecast" xml:space="preserve"><value>Proyección al cierre del mes</value></data>
-  <data name="Income still pending" xml:space="preserve"><value>Ingresos pendientes de recibir</value></data>
-  <data name="Planned expenses still remaining" xml:space="preserve"><value>Gastos planificados restantes</value></data>
-  <data name="Forecast surplus / shortfall" xml:space="preserve"><value>Superávit / déficit proyectado</value></data>
-  <data name="Forecast = received + pending income - recorded expenses - remaining planned expenses." xml:space="preserve"><value>Proyección = ingresos recibidos + pendientes - gastos registrados - gastos planificados restantes.</value></data>
-  <data name="Monthly activity, not your bank balance. Card purchases count when recorded. Savings transfers and dividends are shown separately." xml:space="preserve"><value>Actividad mensual, no su saldo bancario. Las compras con tarjeta cuentan al registrarse. Las transferencias de ahorro y los dividendos se muestran por separado.</value></data>
+  <data name="Total savings" xml:space="preserve"><value>Ahorro total</value></data>
+  <data name="Current savings balance" xml:space="preserve"><value>Saldo actual de ahorros</value></data>
+  <data name="Across your savings accounts" xml:space="preserve"><value>En todas sus cuentas de ahorro</value></data>
+  <data name="Monthly spending limit" xml:space="preserve"><value>Límite de gasto mensual</value></data>
+  <data name="Salary minus your savings goal" xml:space="preserve"><value>Salario menos su meta de ahorro</value></data>
+  <data name="Still free to spend" xml:space="preserve"><value>Aún disponible para gastar</value></data>
+  <data name="About {0} per day for the next {1} days" xml:space="preserve"><value>Cerca de {0} por día durante los próximos {1} días</value></data>
+  <data name="Over your limit for this month" xml:space="preserve"><value>Superó su límite de este mes</value></data>
+  <data name="Add your salary to see how much you can spend and save." xml:space="preserve"><value>Agregue su salario para ver cuánto puede gastar y ahorrar.</value></data>
+  <data name="Projected savings" xml:space="preserve"><value>Ahorro proyectado</value></data>
+  <data name="Salary minus expenses and remaining planned expenses" xml:space="preserve"><value>Salario menos gastos y gastos planificados restantes</value></data>
+  <data name="Your plan for {0}" xml:space="preserve"><value>Su plan para {0}</value></data>
+  <data name="How much you can spend" xml:space="preserve"><value>Cuánto puede gastar</value></data>
+  <data name="How much you can save" xml:space="preserve"><value>Cuánto puede ahorrar</value></data>
+  <data name="Savings goal ({0}%)" xml:space="preserve"><value>Meta de ahorro ({0}%)</value></data>
+  <data name="Spent so far" xml:space="preserve"><value>Gastado hasta ahora</value></data>
+  <data name="Planned expenses still to pay" xml:space="preserve"><value>Gastos planificados por pagar</value></data>
+  <data name="Planned salary: {0}. Received: {1}. Pending: {2}. The higher of planned or recorded salary is used." xml:space="preserve"><value>Salario planificado: {0}. Recibido: {1}. Pendiente: {2}. Se usa el mayor entre el salario planificado y el registrado.</value></data>
+  <data name="Other income this month (not included): {0}" xml:space="preserve"><value>Otros ingresos del mes (no incluidos): {0}</value></data>
+  <data name="Moved to savings this month" xml:space="preserve"><value>Enviado a ahorros este mes</value></data>
+  <data name="Still to move to reach your goal" xml:space="preserve"><value>Falta enviar para cumplir su meta</value></data>
+  <data name="Your expenses are projected to exceed your salary by {0}." xml:space="preserve"><value>Se proyecta que sus gastos superen su salario por {0}.</value></data>
+  <data name="You are projected to miss your savings goal by {0}." xml:space="preserve"><value>Se proyecta que no alcance su meta de ahorro por {0}.</value></data>
+  <data name="You are on track to meet your savings goal." xml:space="preserve"><value>Va bien para cumplir su meta de ahorro.</value></data>
+  <data name="Percentage of salary to save" xml:space="preserve"><value>Porcentaje del salario a ahorrar</value></data>
+  <data name="Update goal" xml:space="preserve"><value>Actualizar meta</value></data>
+  <data name="Enter a savings goal between 0 and 100." xml:space="preserve"><value>Ingrese una meta de ahorro entre 0 y 100.</value></data>
+  <data name="Savings goal updated." xml:space="preserve"><value>Meta de ahorro actualizada.</value></data>
+  <data name="Average of previous months with expenses" xml:space="preserve"><value>Promedio de meses anteriores con gastos</value></data>
   <data name="Net added this month" xml:space="preserve"><value>Aumento neto este mes</value></data>
   <data name="Dividends / interest this month" xml:space="preserve"><value>Dividendos / intereses este mes</value></data>
   <data name="Savings activity is separate from ordinary income and expenses." xml:space="preserve"><value>Los movimientos de ahorro son independientes de los ingresos y gastos habituales.</value></data>

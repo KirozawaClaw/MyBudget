@@ -232,10 +232,19 @@ balances, manual balance adjustments or transactions entered in other sections; 
 inferred. Exclude a savings account from **Count towards available money** if it should not be spendable.
 Accounts with savings activity cannot be deleted or have their currency/type changed until that activity is removed.
 
-**This month.** The dashboard separates income already received from income still pending. The recorded result
-is received income minus that month's expenses. The month-end forecast adds pending income and subtracts
-remaining planned expenses (only the unspent portion of each category's plan). These are monthly activity totals,
-not bank balances; card purchases count in their purchase month. Savings transfers and dividends stay separate.
+**Dashboard and monthly plan.** The top cards show your total savings (all savings accounts), this month's
+spending limit, what is still free to spend (with a per-day figure) and your projected savings:
+
+- Spending limit = salary − savings goal. The goal is a percentage of salary (20% by default) that you can
+  change on the dashboard.
+- Still free to spend = spending limit − expenses this month − remaining planned expenses (only the unspent
+  part of each category's plan).
+- Projected savings = salary − expenses this month − remaining planned expenses.
+
+Salary is the higher of your planned Salary income and the Salary incomes recorded (received or expected) that
+month. Other income types are shown separately and not counted. These are monthly activity figures, not bank
+balances; card purchases count in their purchase month. The dashboard also charts total expenses per month;
+the category breakdown is in **Reports**.
 
 **Shared payments.** Only your own part counts as your expense. The full amount is charged to the card or account,
 and repayments are added back to the account you choose.

@@ -3,6 +3,13 @@
 @{
     ViewData["Title"] = L["Dashboard"];
     var s = Model.Summary;
+    var plan = Model.Plan;
+    var hasSalary = plan.Salary > 0;
+    var savedThisMonth = Model.Savings.Months.Last();
+    var movedToSavings = savedThisMonth.Deposits - savedThisMonth.Withdrawals;
+    var previousSpending = Model.MonthlyTotals.SkipLast(1).Where(t => t > 0).ToList();
+    string Money(decimal value) => Fmt.Money(value, s.Currency);
+    string FromSalary(decimal value) => hasSalary ? Money(value) : "—";
     var available = new (string Title, string Formula, decimal Value)[]
     {
         ("After card payments", "Bank balances - card amounts due next", s.AvailableAfterCards),
@@ -20,6 +27,146 @@
     <div class="dashboard-actions">
         <a asp-page="/Incomes/Edit" class="btn btn-outline-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>@L["Add income"]</a>
         <a asp-page="/Expenses/Edit" class="btn btn-primary"><svg class="icon" aria-hidden="true"><use href="#icon-plus" /></svg>@L["Add expense"]</a>
+    </div>
+</div>
+
+<div class="row g-3 dashboard-metrics">
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card">
+            <div class="metric-top"><h3>@L["Total savings"]</h3><span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-invest" /></svg></span></div>
+            <div class="metric-value">@Money(Model.Savings.Balance)</div>
+            <p>@L["Across your savings accounts"]</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card">
+            <div class="metric-top"><h3>@L["Monthly spending limit"]</h3><span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar" /></svg></span></div>
+            <div class="metric-value">@FromSalary(plan.SpendingLimit)</div>
+            <p>@L["Salary minus your savings goal"]</p>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card metric-card-featured">
+            <div class="metric-top"><h3>@L["Still free to spend"]</h3><span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-arrow-up" /></svg></span></div>
+            <div class="metric-value @(hasSalary && plan.FreeToSpend < 0 ? "is-negative" : "")">@FromSalary(plan.FreeToSpend)</div>
+            <p>
+                @if (!hasSalary)
+                {
+                    @L["Add your salary to see how much you can spend and save."]
+                }
+                else if (plan.FreeToSpend < 0)
+                {
+                    @L["Over your limit for this month"]
+                }
+                else
+                {
+                    @L["About {0} per day for the next {1} days", Money(plan.PerDay), plan.DaysLeft]
+                }
+            </p>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="metric-card">
+            <div class="metric-top"><h3>@L["Projected savings"]</h3><span class="metric-icon" aria-hidden="true"><svg class="icon"><use href="#icon-arrow-down" /></svg></span></div>
+            <div class="metric-value @(hasSalary && plan.ProjectedSavings < 0 ? "is-negative" : "")">@FromSalary(plan.ProjectedSavings)</div>
+            <p>@L["Salary minus expenses and remaining planned expenses"]</p>
+        </div>
+    </div>
+</div>
+
+<section class="dashboard-panel monthly-overview mb-4">
+    <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar" /></svg></span><h2>@L["Your plan for {0}", Fmt.Month(Model.Months.Last())]</h2></div>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h3 class="h6">@L["How much you can spend"]</h3>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>@L["Salary"]</td><td class="amount">@Money(plan.Salary)</td></tr>
+                    <tr><td>@L["Savings goal ({0}%)", plan.GoalPercent]</td><td class="amount">− @Money(plan.SavingsGoal)</td></tr>
+                    <tr class="monthly-total"><td>@L["Monthly spending limit"]</td><td class="amount">@FromSalary(plan.SpendingLimit)</td></tr>
+                    <tr><td>@L["Spent so far"]</td><td class="amount">− @Money(plan.Spent)</td></tr>
+                    <tr><td>@L["Planned expenses still to pay"]</td><td class="amount">− @Money(plan.UnpaidPlanned)</td></tr>
+                    <tr class="monthly-total"><td>@L["Still free to spend"]</td><td class="amount @(hasSalary && plan.FreeToSpend < 0 ? "text-danger" : "")">@FromSalary(plan.FreeToSpend)</td></tr>
+                </tbody>
+            </table>
+            <p class="empty-note">@L["Planned salary: {0}. Received: {1}. Pending: {2}. The higher of planned or recorded salary is used.", Money(plan.PlannedSalary), Money(plan.ReceivedSalary), Money(plan.PendingSalary)]</p>
+            @if (plan.OtherIncome > 0)
+            {
+                <p class="empty-note">@L["Other income this month (not included): {0}", Money(plan.OtherIncome)]</p>
+            }
+        </div>
+        <div class="col-lg-6">
+            <h3 class="h6">@L["How much you can save"]</h3>
+            <table class="table table-sm">
+                <tbody>
+                    <tr><td>@L["Savings goal ({0}%)", plan.GoalPercent]</td><td class="amount">@Money(plan.SavingsGoal)</td></tr>
+                    <tr><td>@L["Projected savings"]</td><td class="amount">@FromSalary(plan.ProjectedSavings)</td></tr>
+                    <tr><td>@L["Moved to savings this month"]</td><td class="amount">@Money(movedToSavings)</td></tr>
+                    <tr class="monthly-total"><td>@L["Still to move to reach your goal"]</td><td class="amount">@Money(Math.Max(plan.SavingsGoal - movedToSavings, 0))</td></tr>
+                </tbody>
+            </table>
+            @if (!hasSalary)
+            {
+                <p class="empty-note">
+                    @L["Add your salary to see how much you can spend and save."]
+                    <a asp-page="/PlannedIncomes/Edit">@L["Add planned income"]</a> · <a asp-page="/Incomes/Edit">@L["Add income"]</a>
+                </p>
+            }
+            else if (plan.ProjectedSavings < 0)
+            {
+                <p class="empty-note text-danger">@L["Your expenses are projected to exceed your salary by {0}.", Money(-plan.ProjectedSavings)]</p>
+            }
+            else if (plan.FreeToSpend < 0)
+            {
+                <p class="empty-note text-danger">@L["You are projected to miss your savings goal by {0}.", Money(-plan.FreeToSpend)]</p>
+            }
+            else
+            {
+                <p class="empty-note text-success">@L["You are on track to meet your savings goal."]</p>
+            }
+            <form method="post" asp-page-handler="Goal" class="row g-2 align-items-end mt-2">
+                <div class="col-sm-7">
+                    <label class="form-label" for="savings-goal">@L["Percentage of salary to save"]</label>
+                    <input class="form-control" id="savings-goal" name="percent" type="number" min="0" max="100" step="1" value="@plan.GoalPercent" required />
+                </div>
+                <div class="col-sm-5"><button class="btn btn-primary w-100">@L["Update goal"]</button></div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <section class="dashboard-panel chart-panel">
+            <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Expenses by month"]} ({s.Currency})", "bar",
+                Model.Months.Select(Fmt.Month).ToArray(), [new(L["Total spent"], Model.MonthlyTotals)])' />
+            <table class="table table-sm mt-3" id="monthly-totals">
+                <tbody>
+                    @for (var i = Model.Months.Length - 1; i >= 0; i--)
+                    {
+                        <tr><td>@Fmt.Month(Model.Months[i])</td><td class="amount">@Money(Model.MonthlyTotals[i])</td></tr>
+                    }
+                    @if (previousSpending.Count > 0)
+                    {
+                        <tr class="monthly-total"><td>@L["Average of previous months with expenses"]</td><td class="amount">@Money(previousSpending.Average())</td></tr>
+                    }
+                </tbody>
+            </table>
+            <a class="detail-link" asp-page="/Reports/Index">@L["See details"] <span aria-hidden="true">→</span></a>
+        </section>
+    </div>
+    <div class="col-lg-6">
+        <section class="dashboard-panel chart-panel">
+            <partial name="_SavingsChart" model="Model.Savings" />
+            <table class="table table-sm mt-3">
+                <tbody>
+                    <tr><td>@L["Net added this month"]</td><td class="amount">@Money(savedThisMonth.NetAdded)</td></tr>
+                    <tr><td>@L["Dividends / interest this month"]</td><td class="amount">@Money(savedThisMonth.Dividends)</td></tr>
+                </tbody>
+            </table>
+            <p class="empty-note">@L["Savings activity is separate from ordinary income and expenses."]</p>
+            <a class="detail-link mt-3" asp-page="/Savings/Index">@L["Manage savings"] <span aria-hidden="true">→</span></a>
+        </section>
     </div>
 </div>
 
@@ -46,35 +193,6 @@
         </div>
     }
 </div>
-
-<section class="dashboard-panel monthly-overview mb-4">
-    <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-calendar" /></svg></span><h2>@L["This month"] · @Fmt.Month(Model.Months.Last())</h2></div>
-    <div class="row g-4">
-        <div class="col-lg-6">
-            <h3 class="h6">@L["Recorded so far"]</h3>
-            <table class="table table-sm">
-                <tbody>
-                    <tr><td>@L["Income received"]</td><td class="amount">@Fmt.Money(s.ReceivedThisMonth, s.Currency)</td></tr>
-                    <tr><td>@L["Expenses recorded"]</td><td class="amount">@Fmt.Money(s.SpentThisMonth, s.Currency)</td></tr>
-                    <tr class="monthly-total"><td>@L["Received minus expenses"]</td><td class="amount @(s.ReceivedMinusSpent < 0 ? "text-danger" : "")">@Fmt.Money(s.ReceivedMinusSpent, s.Currency)</td></tr>
-                </tbody>
-            </table>
-        </div>
-        <div class="col-lg-6">
-            <h3 class="h6">@L["Month-end forecast"]</h3>
-            <table class="table table-sm">
-                <tbody>
-                    <tr><td>@L["Income still pending"]</td><td class="amount">@Fmt.Money(s.PendingThisMonth, s.Currency)</td></tr>
-                    <tr><td>@L["Planned expenses still remaining"]</td><td class="amount">@Fmt.Money(s.UnpaidPlanned, s.Currency)</td></tr>
-                    <tr class="monthly-total"><td>@L["Forecast surplus / shortfall"]</td><td class="amount @(s.IncomeMinusProjected < 0 ? "text-danger" : "")">@Fmt.Money(s.IncomeMinusProjected, s.Currency)</td></tr>
-                </tbody>
-            </table>
-            <p class="empty-note">@L["Forecast = received + pending income - recorded expenses - remaining planned expenses."]</p>
-        </div>
-    </div>
-    <p class="empty-note">@L["Monthly activity, not your bank balance. Card purchases count when recorded. Savings transfers and dividends are shown separately."]</p>
-    <a class="detail-link mt-3" asp-page="/PlannedIncomes/Index">@L["Planned incomes"] <span aria-hidden="true">→</span></a>
-</section>
 
 <div class="row g-3 dashboard-details">
     <div class="col-lg-6">
@@ -116,50 +234,15 @@
     </div>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-lg-4">
-        <section class="dashboard-panel">
-            <div class="panel-heading"><span class="panel-icon" aria-hidden="true"><svg class="icon"><use href="#icon-invest" /></svg></span><h2>@L["Savings"]</h2></div>
-            <p class="empty-note">@L["Current savings balance"]</p>
-            <div class="metric-value">@Fmt.Money(Model.Savings.Balance, s.Currency)</div>
-            <table class="table table-sm">
-                <tbody>
-                    <tr><td>@L["Net added this month"]</td><td class="amount">@Fmt.Money(Model.Savings.Months.Last().NetAdded, s.Currency)</td></tr>
-                    <tr><td>@L["Dividends / interest this month"]</td><td class="amount">@Fmt.Money(Model.Savings.Months.Last().Dividends, s.Currency)</td></tr>
-                </tbody>
-            </table>
-            <p class="empty-note">@L["Savings activity is separate from ordinary income and expenses."]</p>
-            <a class="detail-link mt-3" asp-page="/Savings/Index">@L["Manage savings"] <span aria-hidden="true">→</span></a>
-        </section>
-    </div>
-    <div class="col-lg-8">
-        <section class="dashboard-panel chart-panel">
-            <partial name="_SavingsChart" model="Model.Savings" />
-        </section>
-    </div>
-</div>
-
-<div class="row g-3 dashboard-charts">
-    <div class="col-lg-6">
-      <section class="dashboard-panel chart-panel">
-        <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Expenses by month"]} ({s.Currency})", "bar",
-            Model.Months.Select(Fmt.Month).ToArray(),
-            Model.Monthly.Select(m => new BudgetPlan.Web.Pages.ChartSeries(CategoryNames.Display(m.Category, L), m.Amounts)).ToArray(), true)' />
-        <a class="detail-link" asp-page="/Reports/Index">@L["See details"] <span aria-hidden="true">→</span></a>
-      </section>
-    </div>
-    <div class="col-lg-6">
-      <section class="dashboard-panel chart-panel">
-        <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Planned vs. actual"]} ({s.Currency})", "bar",
-            Model.Comparison.Select(c => CategoryNames.Display(c.Category, L)).Append(L["Total"].Value).ToArray(),
-            [
-                new(L["Planned"], Model.Comparison.Select(c => c.Planned).Append(Model.Comparison.Sum(c => c.Planned)).ToArray()),
-                new(L["Actual"], Model.Comparison.Select(c => c.Actual).Append(Model.Comparison.Sum(c => c.Actual)).ToArray())
-            ])' />
-        <a class="detail-link" asp-page="/Planned/Index">@L["See details"] <span aria-hidden="true">→</span></a>
-      </section>
-    </div>
-</div>
+<section class="dashboard-panel chart-panel">
+    <partial name="_Chart" model='new BudgetPlan.Web.Pages.ChartData($"{L["Planned vs. actual"]} ({s.Currency})", "bar",
+        [L["Total"].Value],
+        [
+            new(L["Planned"], [Model.Comparison.Sum(c => c.Planned)]),
+            new(L["Actual"], [Model.Comparison.Sum(c => c.Actual)])
+        ])' />
+    <a class="detail-link" asp-page="/Planned/Index">@L["See details"] <span aria-hidden="true">→</span></a>
+</section>
 
 @section Scripts {
     <script src="~/lib/chartjs/chart.umd.js"></script>

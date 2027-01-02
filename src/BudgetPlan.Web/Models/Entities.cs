@@ -6,6 +6,8 @@ namespace BudgetPlan.Web.Models;
 public class AppUser : IdentityUser
 {
     public string BaseCurrency { get; set; } = "USD";
+    /// <summary>Percentage of the monthly salary the user wants to save.</summary>
+    public int SavingsGoalPercent { get; set; } = 20;
 }
 
 public static class AppRoles
